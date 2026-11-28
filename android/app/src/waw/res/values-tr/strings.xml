@@ -4,5 +4,5 @@
     <string name="title_campaign">HİKÂYE</string>
     <string name="game_code_refused">Bu cihazdaki oyun kodu uygulamanın bu sürümüyle eşleşmiyor: %1$s.\n\nYeniden derle: bilgisayarında proje klasörünü güncelle (git pull) ve bu cihaz USB ile bağlıyken setup\\setup.cmd -Game waw -GameOnly komutunu çalıştır. Çevrimiçi derlediysen: özel deponda Actions, Build my game package, Run workflow. Oyun dosyaların ve kayıtların korunur.</string>
     <string name="entry_zombies">NAZI ZOMBIES</string>
-    <string name="zombies_detail">Nazi Zombies\'in ilk haritası Nacht der Untoten, diskinizden. Konsolda, harekât bitince Görev Seç listesinin sonunda yer alır; burada bu girişten başlar. Harekât ilerlemeniz değişmez.</string>
+    <string name="zombies_detail">Nazi Zombies\'in ilk haritası Nacht der Untoten, kendi diskinden. Konsolda, hikâye bitince Görev Seç listesinin sonunda yer alır; burada bu girişten başlar. Hikâye ilerlemen değişmez.</string>
 </resources>
