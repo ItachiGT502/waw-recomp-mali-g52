@@ -1,0 +1,199 @@
+# Call of Duty: World at War: bring-up
+
+Treyarch's game of 2008 on its branch of the IW3 engine, which this runtime
+already runs as Call of Duty 4 ([COD4-BRINGUP.md](COD4-BRINGUP.md)). This is
+the log of what was found, what was done and what has been seen to work. A
+statement is **verified** (run, with what was seen), **derived** (read out of
+the executable, not run) or **open**.
+
+Nothing from the disc is in the repository: `waw/`, `ppc_waw/`, `ppc_waw_mp/`
+and the switch tables are git-ignored (`tools/check_no_game_files.py`).
+Evidence is in `C:\Users\solim\mw3-android-work\private-captures\waw\`.
+
+## The disc
+
+`Call of Duty - World at War (USA, Europe).iso`, 7,835,492,352 bytes
+(SHA-256 `6064e91a...5a8f3e`), read with `tools/xdvdfs.py` and never written
+to. The XDVDFS partition starts at `0xFD90000`; the root directory is at
+sector 1783934.
+
+| | |
+|---|---|
+| Files | 16,733 in 6.80 GB: 90 in the root, 3,212 in `highmip/`, 13,431 `.xma` in `SFX/`, `Stream/`, `battlechatter/` and `voiceovers/` |
+| Fastfiles (`.ff`) | 67, 2.90 GB: `code_post_gfx`, `common`, `ui` and their `_mp` twins; 15 campaign levels (`mak`, `pel1`, `pel1a`, `pel1b`, `pel2`, `oki2`, `oki3`, `pby_fly`, `see1`, `see2`, `sniper`, `ber1`, `ber2`, `ber3`, `ber3b`) with `intro_pac`, `outro`, `credits`; **`nazi_zombie_prototype`** (Nacht der Untoten, 91 MB); 13 multiplayer maps (`mp_airfield` to `mp_suburban`), each with a `_load.ff` |
+| Image pack | none: the textures are in the fastfiles, their top mips in `highmip/*.hi` (1.23 GB) |
+| Sound | loose `.xma` files, 1.00 GB, streamed by path |
+| Movies | 20 `.bik`, 1.65 GB |
+| Executables | `default.xex` (5,562,368 bytes) and `default_mp.xex` (5,406,720 bytes) |
+
+| | `default.xex` | `default_mp.xex` |
+|---|---|---|
+| Original name | `CoD.exe` | `CoDMP.exe` |
+| SHA-256 | `a2ab3112c97c6e41203e557cef8f30fe4e58aeee3dc77e6804a7426013a53954` | `d0559721e86aabb9ca38720504719d36b4873827960a7efb0e87cc562d6abce9` |
+| Title id | `4156081C` | `4156081C` |
+| Media id | `36b8bc5bee2837aba5b2d1a117723718` | the same |
+| Version, base version | `00000008`, `00000008` | the same |
+| Build (the title's own print) | `1.0.1325 CL(227937) CODAB2 Sat Sep 27 20:21:18 2008` | not run yet |
+| Image base, size | `82000000`, `2F30000` | `82000000`, `40B0000` |
+| Entry point | `82384158` | `8238F5B0` |
+| `.text` | `820D0000`, `3A0EBC` bytes | `820D0000`, `38734C` bytes |
+| Compression, encryption | raw blocks, retail key | the same |
+| Static libraries (XDK 2.0.7645.64) | XMP, D3D9, D3DX9, XGRAPHC, XAPILIB, XBOXKRNL, XAUD, XNET, XONLINE, XHV, LIBCPMT | the same with D3D9LTCG and XAUDLTCG |
+| Imports | `xam.xex`, `xboxkrnl.exe`: 238 functions | 237 |
+
+It is the disc's own build, no title update. The campaign, co-op, **Nazi
+Zombies' first map and thirteen multiplayer maps are on the disc**: none needs
+a title update to start. The later zombie maps (Verrückt, Shi No Numa, Der
+Riese) and the map packs' multiplayer maps came as paid downloads that need a
+title update: the owner would copy the title update and the Map Pack 1 to 3
+packages (`Content\0000000000000000\4156081C\000B0000` and `00000002`) off his
+console. **Open**: none of that was looked at.
+
+Bink is linked in, as in Call of Duty 4. Of the 238 imports 27 are logging
+stubs (`gen_kernel_stubs.py`): the Io*/Stfs* device calls, `RtlUnwind`,
+`__C_specific_handler`, two keyboard and marketplace screens and a few more.
+None was reached in the runs below.
+
+## Recompiling
+
+XenonRecomp at the pinned commit `ddd128bc` with `patches/xenonrecomp-mw2.patch`,
+`config/WAW.toml` and `config/WAWMP.toml`, `MW2_TITLE=waw` / `wawmp`
+(`tools/title.py`), executables in `waw/tu0/`. **Verified** on this PC:
+
+| | campaign | multiplayer |
+|---|---|---|
+| Jump tables | 265 (264 from XenonAnalyse, 1 from `tools/intext_switch_tables.py`) | 244 (none added) |
+| Functions | 21,577 | 20,752 |
+| Source files written | 90 | 86 |
+| Switch-case errors, first run | 700 at 39 sites | 538 at 40 sites |
+| Leaf-function extents (`tools/fixbounds.py`) | 39 | 39 |
+| Switch-case errors now | 0 | 0 |
+| Instructions the recompiler does not know | 0 | 0 |
+
+- The eight register helpers, `setjmp` and `longjmp` were found by
+  `tools/port_hooks.py --version tu0` from MW2's disc executable: each
+  matches once with MW2's size.
+- The two words in front of a function with an exception handler are data
+  (`invalid_instructions`, as Advanced Warfare's configuration has them):
+  without them the recompiler made functions of them that ran into the next
+  function's jump tables.
+- No `[[midasm_hook]]`: this executable has neither of Call of Duty 4's two
+  unknown AltiVec instructions.
+
+Both link for Windows (llvm-mingw): `waw.exe` and `wawmp.exe`.
+
+## The title blocks (`runtime/title.h`, `WAW_TITLE`, `WAW_TITLE_MP`)
+
+Built as Call of Duty 4 is: `MW3_TITLE` beside `WAW_TITLE`
+(`CMakeLists.txt`, `MW2_IS_WAW`). Each entry was found in World at War's own
+executables and the comments there say how: `T_Com_Error`, `T_Cbuf_AddText`,
+`T_Com_Printf`, `T_R_VideoSizes`, `T_D3D_Present`, `T_D3D_ArenaWait`, Bink's
+three, the device offsets (the present interval at 13596 and the progress
+block at 10896, where MW2 has them) and the three kernel data imports.
+
+What the runtime needed beside the table:
+
+- **The guest heap starts at `87000000`**: the multiplayer's image ends at
+  `860B0000` (`runtime/guest_memory.h`).
+- **The kernel's variables** (`InstallKernelVariables`, as for Advanced
+  Warfare): this D3D9 enters `VdHSIOCalibrationLock` as the device is made,
+  and with the import record left as the file has it the first run stopped
+  there, in `RtlEnterCriticalSection` (sub_8236AD50), before the first frame.
+- **`RtlCompareStringN`** is implemented (`runtime/kernel/misc.cpp`); the
+  title's device code called the stub 23 times at start.
+- **`MmQueryAddressProtect`** answers what was set, as for Call of Duty 4
+  (the same physical memory pool; derived, not measured apart).
+- **Timer resolution under Windows 11** (`runtime/platform.cpp`, every
+  title). The title's back end starts a frame only once the swap before it is
+  retired (its swap callback, sub_823F8F50, asks for the blank after the last;
+  the back end polls `QuerySwapStatus`). With the game's window behind
+  another, Windows 11 ignores `timeBeginPeriod(1)`, the ring consumer's 0.1 ms
+  sleep took 15 ms, the swap reached D3D's flip handler a blank late, and the
+  title ran at 31 frames a second. The process now opts out of that
+  throttling: 60 (below). **Verified for another title**: Modern Warfare 3's
+  campaign as built before the change, started the same way with its window
+  behind another, presented 31 to 33 frames a second in its menus; with the
+  same request made for that process from outside (`SetProcessInformation`,
+  `timer-ab\optout.ps1`) 60, two runs each way (`timer-ab\a1.log`, `b1.log`,
+  `a2.log`, `b2.log`). The change stays for every title.
+- **The multiplayer's network link reads as up** (`runtime/kernel/net.cpp`,
+  as Call of Duty 4's): without it the menus say "You must have an active
+  network connection" and a match hosted from the console ends in
+  `EXE_LOSTCONNECTION` as the player connects.
+
+## What has been seen to work
+
+### Windows (`waw.exe game\default.xex game`, RTX 5080)
+
+| | State | Evidence |
+|---|---|---|
+| Starts; Treyarch logo, main menu (Solo, Cooperative, Multiplayer, Options), Solo Campaign, warning, difficulty, the introduction movie | **verified** | `pc-first-boot-menu-intro-sheet.png`, `pc-first-boot.log` |
+| Semper Fi (`MW2_CONSOLE="26:devmap mak"`): the briefing movie, the level loads and its opening scene is drawn | **verified** | `pc-mak-semper-fi-sheet.png`, `pc-mak.log` |
+| 60 frames a second in the menus and in Semper Fi's opening | **verified** after the timer change (59 to 60 presents every second of a 60 s run); 31 before | the log's `presents per second` lines |
+| Semper Fi's opening scene plays through to the rescue (150 s run, 52 to 60 presents a second in the level); the menu then offers Resume Game | **verified** | `pc-mak-60fps-rescue-sheet.png`, `pc-mak-60fps.log` |
+| The pad walks, turns and fires in Semper Fi (`MW2_INPUT_SCRIPT`, 280 s): past the rescue the view moves through the village under the script's sticks; the level writes `Start Level Save`, `AUTOSAVE_LEVELSTART` and `AUTOSAVE_AUTOSAVE`; no unimplemented import, no guest fault | **verified** | `pc-mak-played-sheet.png`, `pc-mak-played.log` |
+| Resume Game: Solo, Resume Game, "Resume Game? Yes" loads the save (`G_LoadGame`) and Semper Fi plays on | **verified** | `pc-resume-game-sheet.png`, `pc-resume-game.log` |
+| A second level, Eviction (`devmap ber2`, 150 s): the briefing movie, the level, the PPSh fires under the script (284 to 71 rounds), 55 to 60 presents a second; no unimplemented import | **verified** | `pc-ber2-eviction-sheet.png`, `pc-ber2-eviction.log` |
+| Nazi Zombies, Nacht der Untoten (`MW2_CONSOLE="26:devmap nazi_zombie_prototype"`, driven with `MW2_INPUT_LIVE`): the level starts with 500 points and round 1; zombies come through the windows and attack; knife kills (130) and pistol hits (10) add points, 500 to 3130; rounds 1 to 4 on the tally; an Insta-Kill is picked up and counts down; the pistol fires and reloads (32 to 24 rounds). 58 to 60 presents a second in play | **verified** | `pc-zombies-rounds-sheet.png`, `pc-zombies-rounds.log` |
+| Zombies: buying. A step back from the "Help" door the prompt "Press & hold X to Open Door [Cost: 1000]" is drawn; with 1020 points X held there opens the door, 20 points are left and the next room is entered (`setviewpos 190 540 61 100 0`; pressed against the door itself there is no prompt, which is what an earlier try met) | **verified** | `pc-zombies-door-bought-sheet.png`, `pc-zombies-door-bought.log` |
+| Zombies from the menu. The disc's menus list Nacht der Untoten at the end of Solo, Mission Select, once the profile's `mis_01` reaches `mis_01_unlock` (15: the campaign finished); a new profile's Solo menu has New Game and Mission Select with Semper Fi alone. With `set mis_01 20` typed at the main menu, Mission Select lists the fifteen missions and Nacht der Untoten; chosen there with the pad, the level starts with 500 points. The co-op lobbies' game mode (`ui_gametype zom`, `zombiemode 1`) is the other way in (derived from `ui.ff`, not run) | **verified** | `pc-zombies-from-menu-sheet.png`, `pc-zombies-from-menu.log` |
+| Zombies from the launcher (`MW2_CONTENT_LEVEL=nazi_zombie_prototype`, `runtime/waw_zombies.cpp`): `devmap nazi_zombie_prototype`, what the menu's entry runs, is queued as the title's start-up ends (its last command, `splitscreencontrols`, is the cue); the profile's progress is not touched. Unattended: logo, loading screen, the level with 500 points | **verified** | `pc-zombies-launcher-sheet.png`, `pc-zombies-launcher.log` |
+| Co-op and split screen | **open**: the Cooperative menu was opened and no further |
+| Multiplayer: the menus (Xbox LIVE, Split-Screen, System Link, Options); a System Link match hosted from the console (`MW2_INPUT_SCRIPT="18:start"`, `MW2_CONSOLE="30:set onlinegame 0;30.5:set systemlink 1;33:map mp_dome"`): Dome loads, Team Deathmatch, a team is chosen, the player spawns, walks, turns and fires, the scoreboard shows; 58 to 60 presents a second | **verified** | `pc-mp-systemlink-dome-sheet.png`, `pc-mp-systemlink-dome.log` |
+| Multiplayer bots (`MW2_BOTS=7`, `runtime/bots.cpp`). IW's test clients are whole in this executable: SV_AddTestClient is sub_82281F08, the one user of `connect "\cg_predictItems...\name\Larry%d...` (the earlier note here, that the image has no such line, was wrong). The forty-odd entries were read out of it beside Call of Duty 4's (`runtime/title.h`, the multiplayer's block, says where each is from); the sight trace takes no bounds here, and the class menu answers with Call of Duty 4's names (`assault_mp`...). A System Link match on Dome: seven bots join, take a team and a class, spawn, walk, see and fire; 33 "was firing at ..., who went down" lines in 150 s unattended, 58 to 60 presents a second; with the player in it, the kill feed, a bot killing the player and the scoreboard with the bots' kills | **verified** | `pc-mp-bots-dome-sheet.png`, `pc-mp-bots-dome.log`, `pc-mp-bots-dome-unattended.log` |
+| Sound | **open**: this PC had no playback device in these runs; the mixer ran (XMA frames decoded, no errors) |
+
+No unimplemented import was reached, no unknown GPU opcode and no guest fault.
+`Com_Error(7)` with an empty text is raised once as a level starts and the
+level starts all the same.
+
+### `setup\setup.cmd -Game waw` (and `setup/setup.sh --game waw`)
+
+**Verified** on this PC, from the disc image, with the checkout's recompiler:
+`-Build pc` checks both executables (`tools/check_waw_xex.py`), recompiles
+them to the tested counts (90 files and 265 jump tables; 86 and 244; no
+recompiler error), copies the disc and builds `waw.exe` and `wawmp.exe` in
+`out\pc-waw` in 4 minutes 16 seconds; the multiplayer it built hosted the
+match above without `MW2_NET_LINK`. `-Build android -Dev -Suffix .waw` builds
+the game code's package and the app (`out\waw-game.waw.apk`, 38 MB;
+`out\waw.waw-debug.apk`, 13.5 MB). The app is built here: none is published,
+and the `.env` setup writes names no relay. `setup.sh` has the same entries
+and was not run (no Linux here).
+
+### Android (`com.waw.recomp`, the `waw` flavour)
+
+The app carries both libraries as Call of Duty 4's does, the build kit has
+the game (`kitGames`, the two hashes above) and `config/abi/waw`, `wawmp`
+record the recompiled trees. Runs through `tools/visualqa/device.py`'s
+provisioning (the disc image in the phone's Download folder, the two
+executables beside it, `options.txt`), `MW2_REPORT=1`:
+
+| | Retroid Pocket Flip 2 (Snapdragon 865, Adreno 650, Turnip 27.0.0-R2, 60 Hz) | AYN Thor (Adreno 740, Turnip 27.0.0-R2, 120 Hz) |
+|---|---|---|
+| Starts; the logo, title screen, main menu, Solo Campaign, difficulty | **verified** (`flip-mak-played-sheet.png`) | **verified** (`thor-mak-played-sheet.png`) |
+| Semper Fi (`MW2_CONSOLE="34:devmap mak"`, 230 s): the briefing, the opening scene, the rescue, then the pad walks, turns and fires through the village | **verified**: 59.4 frames a second in play, 96.7% of frames on time, the longest 69 ms; the graphics chip at work 65% of the time, 11.0 ms a frame; 203 pipelines compiled at a draw (first visit); no unimplemented import (`flip-mak-played.log`) | **verified**: 108.7 frames a second in play, 70.5% on time and 99.0% within two periods, the longest 304 ms (first visit); the chip at work 54%, 5.0 ms a frame; the script's walk ends on a grenade (`thor-mak-played.log`) |
+| Nazi Zombies (`devmap nazi_zombie_prototype`, `god`, the knife every second, 210 s): zombies come and are killed | **verified**: 500 to 1020 points; 58.9 frames a second in play, 94.2% on time, the longest 81 ms (`flip-zombies-sheet.png`, `flip-zombies.log`) | **verified**: 500 to 760 points; 117.7 frames a second, 92.3% on time, the longest 69 ms; the chip at work 42%, 3.6 ms a frame (`thor-zombies-sheet.png`, `thor-zombies.log`) |
+| The multiplayer: a System Link match hosted from the console (Dome, Team Deathmatch; team, class, spawn, walk, fire) | not run | **verified**: 117.4 frames a second in play, 93.2% on time (`thor-mp-systemlink-dome-sheet.png`, `thor-mp-systemlink-dome.log`) |
+| The app's own setup (the app and its game code installed with `adb install`, nothing else put there but the disc image, on the memory card) | **verified**: step 1 names the image it found itself ("Found on this device: World at War.iso"), Use this file, Continue without DLC, "Ready to play": the app took the two executables out of the image (10 MB) and plays from it. The launcher then has Multiplayer, Bots and Nazi Zombies (`flip-app-install-touch-sheet.png`) | not run |
+| Touch controls | **verified**: Nazi Zombies started from the launcher's entry (`MW2_CONTENT_LEVEL` in the log), 60 frames a second on the app's counter; the on-screen fire button fired three rounds, a drag on the right half turned the view, the left stick walked to the window. The campaign from Play: Start, Solo, New Game, the warning and the difficulty with the on-screen A, into Semper Fi, in play at 59 (`flip-zombies-launcher-touch.log`, `flip-semperfi-touch.png`, `flip-semperfi-touch.log`). Walking and firing by touch in Semper Fi itself was not captured | not run |
+| What holds Semper Fi under 120 | | **verified**: the processor, not the graphics chip. First visit 108.7 frames a second, second visit (pipelines out of the cache: 278 ms of compiling for 11,860) 110.1: the compiling is not it. The opening scene holds 117.9; the village fight 103 or so. The chip is at work 57% of the time (5.2 ms a frame) and the scene stays at 100% of its width, so the adaptive scale has nothing to give; the frames "waited for the processor" 43% of the time. The title's main thread takes 79% of a core and three of its worker threads 75, 74 and 68%, with the ring consumer (56%) and the recorder on the same five fast cores: 4.3 cores' worth on five, and each of those threads stands ready and waiting 17 to 44% of the time. No cheap fix was found: the three slower cores are a third as fast, and what the workers do with their 75% was not read (`thor-mak-cold.log`, `thor-mak-warm.log`) |
+| Sound by ear | **open** | **open** |
+
+The app's unit tests run for this flavour as for the others
+(`gradlew :app:testWawTu0DebugUnitTest`).
+
+## Open, in order
+
+1. Co-op and split screen (the Cooperative menu's lobbies, a second pad;
+   Zombies for two is the lobby's game mode); a second copy joining a
+   System Link match; the System Link search and Xbox LIVE specifics Call of
+   Duty 4 has under `COD4_TITLE_MP` (`runtime/kernel/net.cpp`, `xam.cpp`).
+2. Zombies: a wall weapon and the box.
+3. Semper Fi on the AYN Thor: what the title's three worker threads do with
+   three quarters of a core each (sample them: `lldb -p`, as the bring-up's
+   `samp.sh` did on Windows).
+4. The launcher's report target (`launcher/report.cpp` has no entry: it
+   falls to Modern Warfare 3's; the game has no public repository).
+5. The downloadable maps and the title update.
+6. The app's Nazi Zombies text is English and the thirteen translations
+   were written without a native reader.
