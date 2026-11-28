@@ -4,5 +4,5 @@
     <string name="title_campaign">CAMPAGNE</string>
     <string name="game_code_refused">Le code du jeu sur cet appareil ne correspond pas à cette version de l\'application : %1$s.\n\nCompilez-le à nouveau : sur votre PC, mettez à jour le dossier du projet (git pull) et lancez setup\\setup.cmd -Game waw -GameOnly avec cet appareil branché en USB. Si vous l\'avez compilé en ligne : dans votre dépôt privé, Actions, Build my game package, Run workflow. Vos fichiers de jeu et vos sauvegardes sont conservés.</string>
     <string name="entry_zombies">NAZI ZOMBIES</string>
-    <string name="zombies_detail">La première carte de Nazi Zombies, Nacht der Untoten, depuis ton disque. Sur une console, elle se trouve à la fin de la sélection de mission une fois la campagne terminée ; ici, elle se lance depuis cette entrée. Ta progression dans la campagne ne change pas.</string>
+    <string name="zombies_detail">La première carte de Nazi Zombies, Nacht der Untoten, depuis votre disque. Sur une console, elle se trouve à la fin de la sélection de mission une fois la campagne terminée ; ici, elle se lance depuis cette entrée. Votre progression dans la campagne ne change pas.</string>
 </resources>

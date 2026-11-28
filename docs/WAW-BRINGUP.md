@@ -138,7 +138,7 @@ What the runtime needed beside the table:
 | Zombies: buying. A step back from the "Help" door the prompt "Press & hold X to Open Door [Cost: 1000]" is drawn; with 1020 points X held there opens the door, 20 points are left and the next room is entered (`setviewpos 190 540 61 100 0`; pressed against the door itself there is no prompt, which is what an earlier try met) | **verified** | `pc-zombies-door-bought-sheet.png`, `pc-zombies-door-bought.log` |
 | Zombies from the menu. The disc's menus list Nacht der Untoten at the end of Solo, Mission Select, once the profile's `mis_01` reaches `mis_01_unlock` (15: the campaign finished); a new profile's Solo menu has New Game and Mission Select with Semper Fi alone. With `set mis_01 20` typed at the main menu, Mission Select lists the fifteen missions and Nacht der Untoten; chosen there with the pad, the level starts with 500 points. The co-op lobbies' game mode (`ui_gametype zom`, `zombiemode 1`) is the other way in (derived from `ui.ff`, not run) | **verified** | `pc-zombies-from-menu-sheet.png`, `pc-zombies-from-menu.log` |
 | Zombies from the launcher (`MW2_CONTENT_LEVEL=nazi_zombie_prototype`, `runtime/waw_zombies.cpp`): `devmap nazi_zombie_prototype`, what the menu's entry runs, is queued as the title's start-up ends (its last command, `splitscreencontrols`, is the cue); the profile's progress is not touched. Unattended: logo, loading screen, the level with 500 points | **verified** | `pc-zombies-launcher-sheet.png`, `pc-zombies-launcher.log` |
-| Co-op and split screen | **open**: the Cooperative menu was opened and no further |
+| Co-op, split screen: Nazi Zombies for two. Cooperative, Split-Screen; the second pad's A joins ("Player 2", `a@2` in `MW2_INPUT_LIVE`); Settings, Game Mode lists Nazi Zombies once `mis_01` reaches 15 ("Locked" before; `set mis_01 20` here); Start Match. Two views, each with 500 points; both pads walk, turn and fire (32 to 24 rounds), a zombie downs one player ("needs to be revived"); 56 to 60 frames a second by the frame counter (no window: `MW2_WINDOW=0`). Two things stood in the way. The back end waits for a view's occlusion count in the middle of the frame (`T_D3D_QueryWait`, sub_82405778), and the count's draws went out with the frame: the level stood still as it began (`pc-coop-zombies-hang-backtrace.txt`); the ring consumer now submits them when the ring runs dry during that wait. And the surface the half-size effects are drawn into was never cleared, so each view was white (`pc-coop-zombies-before-clear-fix.png`): its clear names it at 4x and half the pitch, which the clear redirection knew for 2x surfaces only (`renderer_draw.cpp`). Split-screen Semper Fi (Competitive Co-Op) starts the same way and was not played | **verified** | `pc-coop-zombies-lobby.png`, `pc-coop-zombies-two-views.png`, `pc-coop-zombies-played-sheet.png`, `pc-coop-zombies.log` |
 | Multiplayer: the menus (Xbox LIVE, Split-Screen, System Link, Options); a System Link match hosted from the console (`MW2_INPUT_SCRIPT="18:start"`, `MW2_CONSOLE="30:set onlinegame 0;30.5:set systemlink 1;33:map mp_dome"`): Dome loads, Team Deathmatch, a team is chosen, the player spawns, walks, turns and fires, the scoreboard shows; 58 to 60 presents a second | **verified** | `pc-mp-systemlink-dome-sheet.png`, `pc-mp-systemlink-dome.log` |
 | Multiplayer bots (`MW2_BOTS=7`, `runtime/bots.cpp`). IW's test clients are whole in this executable: SV_AddTestClient is sub_82281F08, the one user of `connect "\cg_predictItems...\name\Larry%d...` (the earlier note here, that the image has no such line, was wrong). The forty-odd entries were read out of it beside Call of Duty 4's (`runtime/title.h`, the multiplayer's block, says where each is from); the sight trace takes no bounds here, and the class menu answers with Call of Duty 4's names (`assault_mp`...). A System Link match on Dome: seven bots join, take a team and a class, spawn, walk, see and fire; 33 "was firing at ..., who went down" lines in 150 s unattended, 58 to 60 presents a second; with the player in it, the kill feed, a bot killing the player and the scoreboard with the bots' kills | **verified** | `pc-mp-bots-dome-sheet.png`, `pc-mp-bots-dome.log`, `pc-mp-bots-dome-unattended.log` |
 | Sound | **open**: this PC had no playback device in these runs; the mixer ran (XMA frames decoded, no errors) |
@@ -174,8 +174,10 @@ executables beside it, `options.txt`), `MW2_REPORT=1`:
 | Semper Fi (`MW2_CONSOLE="34:devmap mak"`, 230 s): the briefing, the opening scene, the rescue, then the pad walks, turns and fires through the village | **verified**: 59.4 frames a second in play, 96.7% of frames on time, the longest 69 ms; the graphics chip at work 65% of the time, 11.0 ms a frame; 203 pipelines compiled at a draw (first visit); no unimplemented import (`flip-mak-played.log`) | **verified**: 108.7 frames a second in play, 70.5% on time and 99.0% within two periods, the longest 304 ms (first visit); the chip at work 54%, 5.0 ms a frame; the script's walk ends on a grenade (`thor-mak-played.log`) |
 | Nazi Zombies (`devmap nazi_zombie_prototype`, `god`, the knife every second, 210 s): zombies come and are killed | **verified**: 500 to 1020 points; 58.9 frames a second in play, 94.2% on time, the longest 81 ms (`flip-zombies-sheet.png`, `flip-zombies.log`) | **verified**: 500 to 760 points; 117.7 frames a second, 92.3% on time, the longest 69 ms; the chip at work 42%, 3.6 ms a frame (`thor-zombies-sheet.png`, `thor-zombies.log`) |
 | The multiplayer: a System Link match hosted from the console (Dome, Team Deathmatch; team, class, spawn, walk, fire) | not run | **verified**: 117.4 frames a second in play, 93.2% on time (`thor-mp-systemlink-dome-sheet.png`, `thor-mp-systemlink-dome.log`) |
+| The multiplayer with bots, set in the app: the launcher's Bots entry, "Bots in my matches: 7" (`botCount` 7), Multiplayer; a System Link match on Dome hosted from the console, 200 s | **verified** (`b8b63c3`): `bots: MW2_BOTS: 7 in the matches this copy hosts, Regular, filling both teams`, seven joined, entered and spawned (three and four a team), the score at 120 to 120 with the player walking and firing; 59.4 frames a second in play, 97.4% on time, the longest 152 ms (first visit: 255 pipelines compiled at a draw); the chip at work 62% of the time, 10.4 ms a frame (`flip-bots-setting.png`, `flip-mp-bots-dome.png`, `flip-mp-bots-dome.log`) | not run |
 | The app's own setup (the app and its game code installed with `adb install`, nothing else put there but the disc image, on the memory card) | **verified**: step 1 names the image it found itself ("Found on this device: World at War.iso"), Use this file, Continue without DLC, "Ready to play": the app took the two executables out of the image (10 MB) and plays from it. The launcher then has Multiplayer, Bots and Nazi Zombies (`flip-app-install-touch-sheet.png`) | not run |
 | Touch controls | **verified**: Nazi Zombies started from the launcher's entry (`MW2_CONTENT_LEVEL` in the log), 60 frames a second on the app's counter; the on-screen fire button fired three rounds, a drag on the right half turned the view, the left stick walked to the window. The campaign from Play: Start, Solo, New Game, the warning and the difficulty with the on-screen A, into Semper Fi, in play at 59 (`flip-zombies-launcher-touch.log`, `flip-semperfi-touch.png`, `flip-semperfi-touch.log`). Walking and firing by touch in Semper Fi itself was not captured | not run |
+| Touch controls in Semper Fi (`devmap mak`, the briefing skipped with the on-screen A; `adb shell input` on the on-screen controls once the rescue is over, `viewpos` every three seconds) | **verified** (`b8b63c3`): the left stick walks (221 units, -10201.8 -18951.8 to -10152.7 -18736.3, and 160 more crouched); a drag on the right half turns (yaw 75.5 to 67.3); LT held aims down the sights; B crouches (the eye from 99.6 to 79.6); RB throws a grenade (4 to 3 on the counter, the arm and the burst in the picture); 59.7 frames a second in play. RT and X were pressed and the counter does not show a round gone or a reload: firing and reloading by touch in the campaign are **open** (they are seen in Zombies, above) (`flip-semperfi-touch-controls-sheet.png`, `flip-semperfi-touch-controls-hud.png`, `flip-semperfi-touch-controls.log`) | not run |
 | What holds Semper Fi under 120 | | **verified**: the processor, not the graphics chip. First visit 108.7 frames a second, second visit (pipelines out of the cache: 278 ms of compiling for 11,860) 110.1: the compiling is not it. The opening scene holds 117.9; the village fight 103 or so. The chip is at work 57% of the time (5.2 ms a frame) and the scene stays at 100% of its width, so the adaptive scale has nothing to give; the frames "waited for the processor" 43% of the time. The title's main thread takes 79% of a core and three of its worker threads 75, 74 and 68%, with the ring consumer (56%) and the recorder on the same five fast cores: 4.3 cores' worth on five, and each of those threads stands ready and waiting 17 to 44% of the time. No cheap fix was found: the three slower cores are a third as fast, and what the workers do with their 75% was not read (`thor-mak-cold.log`, `thor-mak-warm.log`) |
 | Sound by ear | **open** | **open** |
 
@@ -184,16 +186,31 @@ The app's unit tests run for this flavour as for the others
 
 ## Open, in order
 
-1. Co-op and split screen (the Cooperative menu's lobbies, a second pad;
-   Zombies for two is the lobby's game mode); a second copy joining a
-   System Link match; the System Link search and Xbox LIVE specifics Call of
-   Duty 4 has under `COD4_TITLE_MP` (`runtime/kernel/net.cpp`, `xam.cpp`).
+1. Co-op: split-screen Zombies on a phone (the second pad there); the
+   co-op campaign played through a level; a second copy joining a
+   System Link match (the campaign's executable still says "You must have
+   an active network connection" at Xbox LIVE and System Link: the
+   multiplayer's link answer is not in it); the System Link search and Xbox
+   LIVE specifics Call of Duty 4 has under `COD4_TITLE_MP`
+   (`runtime/kernel/net.cpp`, `xam.cpp`).
 2. Zombies: a wall weapon and the box.
 3. Semper Fi on the AYN Thor: what the title's three worker threads do with
-   three quarters of a core each (sample them: `lldb -p`, as the bring-up's
-   `samp.sh` did on Windows).
+   three quarters of a core each. Not profiled on the device on 28 November
+   2026 (the Thor was taken). Derived, not measured: the workers' loop
+   (sub_8242CEA0, sub_8242CBD8) resets its event each lap (sub_8237BD88,
+   `NtClearEvent`), and every such call takes two locks all threads share,
+   the handle table's (`kernel::LookupHandle`) and the dispatcher's
+   (`Event::Reset`, `runtime/kernel/objects.cpp`); in the Windows samples
+   the main thread and a worker stood waiting for the handle table's.
+   Next: `simpleperf record -g` on the game's process, by thread, and a
+   shared lock for the look-up tried against it with the suite.
 4. The launcher's report target (`launcher/report.cpp` has no entry: it
    falls to Modern Warfare 3's; the game has no public repository).
 5. The downloadable maps and the title update.
-6. The app's Nazi Zombies text is English and the thirteen translations
-   were written without a native reader.
+6. The app's Nazi Zombies text: the thirteen translations were read for
+   sense on 28 November 2026, without a native reader. French, Korean and
+   Turkish were put in the register the rest of each file uses (vous, 해요,
+   sen) and Turkish names the campaign as the app's entry does (Hikâye).
+   Still doubtful: "Mission Select" is translated in each language though
+   the disc's menu may say it in English; Arabic's word for a console
+   (الجهاز المنزلي) is one of two the main file uses.
