@@ -9,6 +9,10 @@
 // `splitscreencontrols`, after the common and the menus' fastfiles are loaded
 // and the profile is read (MW2_TRACE_CBUF shows the order). The profile's
 // progress is left as it is.
+//
+// Black Ops has Zombies in its main menu, and Kino der Toten (zombie_theater)
+// is a level of the campaign's executable as well: the same console line, at
+// this title's cue (kCue below).
 #include <ppc_recomp_shared.h>
 #include "title.h"
 #include "console.h"
@@ -21,10 +25,18 @@
 #include <cstring>
 #include <string>
 
-#if defined(WAW_TITLE) && !defined(WAW_TITLE_MP)
+#if (defined(WAW_TITLE) && !defined(WAW_TITLE_MP)) || (defined(BO1_TITLE) && !defined(BO1_TITLE_MP))
 
 namespace
 {
+#if defined(BO1_TITLE)
+    // The main menu's own opening, the first command after the start-up's
+    // configuration files and movies.
+    constexpr char kCue[] = "cmd mlvl open main";
+#else
+    constexpr char kCue[] = "splitscreencontrols";
+#endif
+
     // The level the launcher asked for, or nothing: a name of the title's own
     // kind only, since it goes into a console line.
     const std::string& Wanted()
@@ -51,7 +63,7 @@ GUEST_HOOK(T_Cbuf_AddText)
         static const bool traced = diag::Flag("MW2_TRACE_CBUF");
         if (traced) LOGI("cbuf(%u): %s", ctx.r3.u32, text);
         static bool started = false;
-        if (!started && !Wanted().empty() && !std::strncmp(text, "splitscreencontrols", 19)) {
+        if (!started && !Wanted().empty() && !std::strncmp(text, kCue, sizeof kCue - 1)) {
             started = true;
             LOGI("zombies: the title has started; MW2_CONTENT_LEVEL: %s is loaded", Wanted().c_str());
             console::RunNow(("devmap " + Wanted()).c_str());
