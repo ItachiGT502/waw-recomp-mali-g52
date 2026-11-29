@@ -882,6 +882,11 @@
 
 #define MW2_TITLE_NAME  "WaW campaign"
 #define T_ENTRY_POINT   0x82384158u          // the XEX header's ENTRY_POINT
+// Cooperative and Nazi Zombies are this executable's, with Xbox LIVE and
+// System Link menus of their own: it has a network link when an online
+// service started (kernel/net.cpp), and its lobbies are the multiplayer's.
+#define T_COOP_ONLINE 1
+#define T_IW3_LIVE 1
 
 // the engine
 // The function with the most callers (341) that leaves by longjmp; (code,
