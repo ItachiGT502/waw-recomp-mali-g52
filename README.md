@@ -149,7 +149,8 @@ the controller.
 | Multiplayer: a System Link match your device hosts | ✅ | Thor: Dome, Team Deathmatch, 117.4 FPS (scripted) |
 | Multiplayer with bots (**Bots**, up to 17) | ✅ | Flip 2: seven bots on Dome, both teams filled, the score at 120 to 120, 59.4 FPS. Not run on the Thor |
 | Touch controls | ✅ | Flip 2, Semper Fi: walk, turn, aim, crouch, grenade, fire (each press one round) and reload, 59.9 FPS |
-| Setting up with no PC: the disc image found by itself, the game built on the device | ❔ | to be measured |
+| Setting up with no PC: the disc image found by itself, the game built on the device | ⚠️ | Flip 2, a fresh install of the release-signed app: the image on the SD card was found by itself, the build tools were downloaded and installed (Android asked for notifications, to allow the install, and to install), and the game was built in 4 min 30 s (172 files, eight compilers, 4.0 GB of memory free at least, battery 32.5 °C). New Game then opened Semper Fi from what was built, at 60 FPS. Not run on the Thor |
+| The same three runs recorded and every frame checked (`tools/visualqa`: Semper Fi's village, Nacht der Untoten, Dome with six bots) | ⚠️ | Flip 2: all three pass, 60.4, 59.9 and 60.3 FPS, the longest frame 88, 66 and 65 ms, on the bundled Turnip driver. Not run on the Thor |
 | Sound | ❔ | plays; nobody has listened to it critically |
 
 ## Known limits
