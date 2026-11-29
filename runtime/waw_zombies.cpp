@@ -9,6 +9,7 @@
 // `splitscreencontrols`, after the common and the menus' fastfiles are loaded
 // and the profile is read (MW2_TRACE_CBUF shows the order). The profile's
 // progress is left as it is.
+//
 #include <ppc_recomp_shared.h>
 #include "title.h"
 #include "console.h"
@@ -25,6 +26,8 @@
 
 namespace
 {
+    constexpr char kCue[] = "splitscreencontrols";
+
     // The level the launcher asked for, or nothing: a name of the title's own
     // kind only, since it goes into a console line.
     const std::string& Wanted()
@@ -51,7 +54,7 @@ GUEST_HOOK(T_Cbuf_AddText)
         static const bool traced = diag::Flag("MW2_TRACE_CBUF");
         if (traced) LOGI("cbuf(%u): %s", ctx.r3.u32, text);
         static bool started = false;
-        if (!started && !Wanted().empty() && !std::strncmp(text, "splitscreencontrols", 19)) {
+        if (!started && !Wanted().empty() && !std::strncmp(text, kCue, sizeof kCue - 1)) {
             started = true;
             LOGI("zombies: the title has started; MW2_CONTENT_LEVEL: %s is loaded", Wanted().c_str());
             console::RunNow(("devmap " + Wanted()).c_str());
