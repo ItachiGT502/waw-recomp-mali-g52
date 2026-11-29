@@ -168,9 +168,9 @@ SUITE = [
     Scenario("waw-campaign", "waw", "CAMPAIGN", 240, "34:devmap mak;176:god",
              "8:start,12:a,16:start,20:start,24:start", 178,
              "World at War, Semper Fi: the village after the rescue", combat_from=178),
-    Scenario("waw-zombies", "waw", "CAMPAIGN", 170, "34:devmap nazi_zombie_prototype;74:god",
-             "8:start,12:a,16:start,20:start,24:start", 76,
-             "World at War, Nazi Zombies, Nacht der Untoten: the first rounds", combat_from=76),
+    Scenario("waw-zombies", "waw", "CAMPAIGN", 180, "34:devmap nazi_zombie_prototype;80:god",
+             "8:start,12:a,16:start,20:start,24:start", 86,
+             "World at War, Nazi Zombies, Nacht der Untoten: the first rounds", combat_from=86),
 ]
 
 

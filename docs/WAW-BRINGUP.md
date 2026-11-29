@@ -227,8 +227,9 @@ The app's unit tests run for this flavour as for the others
    main thread's own wait for its jobs (sub_8242CDC8) still goes round;
    other waits before a worker sleeps (20, 500 microseconds) and the
    multiplayer's executable were not measured.
-4. The launcher's report target (`launcher/report.cpp` has no entry: it
-   falls to Modern Warfare 3's; the game has no public repository).
+4. Done: the launcher's report target is World at War's own repository
+   and form option (`launcher/report.cpp`, compiled with this title's
+   defines; the repository is private until the owner releases it).
 5. The downloadable maps and the title update.
 6. The app's Nazi Zombies text: the thirteen translations were read for
    sense on 28 November 2026, without a native reader. French, Korean and
