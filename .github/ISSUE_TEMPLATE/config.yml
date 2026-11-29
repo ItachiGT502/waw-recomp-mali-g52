@@ -1,6 +1,7 @@
 # Issues are filed with one of the two forms here (bug-report.yml,
 # performance-report.yml); each asks for the app's log. The same file is in
-# all five public repositories (tools/release/release.py keeps .github), and
+# every public repository (tools/release/release.py keeps .github; the lines
+# marked bo3 only in Black Ops III's), and
 # a contact link cannot be relative, so each game's FAQ is named.
 blank_issues_enabled: false
 contact_links:
@@ -19,9 +20,6 @@ contact_links:
   - name: Read the FAQ first (World at War)
     url: https://github.com/yassinsolim/waw-recomp#faq
     about: Setup, the disc image, updating and the common problems are answered in the README's FAQ.
-  - name: Read the FAQ first (Black Ops III)
-    url: https://github.com/yassinsolim/bo3-recomp#faq
-    about: Setup, the disc image, the title update, updating and the common problems are answered in the README's FAQ.
   - name: Ask on Discord
     url: https://yassin.app/discord
     about: Help, news and requests. For a bug, use a form here and attach your log (LOG -> SHARE in the app).
