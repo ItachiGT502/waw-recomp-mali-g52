@@ -37,6 +37,7 @@ object LogShare {
     private val game: Pair<String, String> = when {
         Title.isAw -> "aw" to "AW (Advanced Warfare)"
         Title.isCod4 -> "cod4" to "CoD4 (Call of Duty 4)"
+        Title.isWaw -> "waw" to "WaW (World at War)"
         Title.isMw3 -> "mw3" to "MW3 (Modern Warfare 3)"
         else -> "mw2" to "MW2 (Modern Warfare 2)"
     }

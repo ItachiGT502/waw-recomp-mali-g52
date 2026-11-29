@@ -73,6 +73,9 @@ All notable changes to the Modern Warfare 2 Android native recompilation project
   built before the change presented 31 to 33 frames a second in its menus
   behind another window, and 60 once the same request was made for that
   process from outside (two runs each way).
+- **World at War's multiplayer lost the match it hosted with no network**
+  (`EXE_LOSTCONNECTION`): its link reads as up, as Call of Duty 4's does
+  (`runtime/kernel/net.cpp`).
 - **Setup and the installer accept the same Modern Warfare 3 disc.** The app's
   check of a disc took both packagings of the campaign executable
   (`d90bc8d9…`, executable version 22, the bring-up's, and `e94de720…`, the
