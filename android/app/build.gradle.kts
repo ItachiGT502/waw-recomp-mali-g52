@@ -389,16 +389,17 @@ android {
         // Call of Duty: World at War, the same shape: the campaign's library
         // with Nazi Zombies (libwaw.so) and the multiplayer's (libwawmp.so),
         // without the recompiled code, which is in the player's own game
-        // package (com.waw.recomp.game). The disc's version only; a bring-up,
-        // published nowhere (docs/WAW-BRINGUP.md).
+        // package (com.waw.recomp.game). The disc's version only
+        // (docs/WAW-BRINGUP.md).
         create("waw") {
             dimension = "title"
             applicationId = wawApplicationId
             resValue("string", "app_name", "CoD: World at War" + if (appSuffix.isEmpty()) "" else " ($appSuffix)")
             // Khaki, and a chevron (src/waw/res/drawable).
             resValue("color", "icon_accent", "#B8963B")
-            // No public repository: the app finds no release to update from.
-            buildConfigField("String", "UPDATE_REPO", "\"\"")
+            // Its own repository's releases carry this app, without the
+            // recompiled code (.github/workflows/android-release-waw.yml).
+            buildConfigField("String", "UPDATE_REPO", "\"yassinsolim/waw-recomp\"")
             if (gameSplit) buildConfigField("String", "GAME_PACKAGE", "\"$wawApplicationId.game\"")
             manifestPlaceholders["gamePackage"] = "$wawApplicationId.game"
             buildConfigField("String", "LIBRARY_SP", "\"waw\"")
