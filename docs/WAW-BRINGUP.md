@@ -180,6 +180,9 @@ executables beside it, `options.txt`), `MW2_REPORT=1`:
 | Touch controls | **verified**: Nazi Zombies started from the launcher's entry (`MW2_CONTENT_LEVEL` in the log), 60 frames a second on the app's counter; the on-screen fire button fired three rounds, a drag on the right half turned the view, the left stick walked to the window. The campaign from Play: Start, Solo, New Game, the warning and the difficulty with the on-screen A, into Semper Fi, in play at 59 (`flip-zombies-launcher-touch.log`, `flip-semperfi-touch.png`, `flip-semperfi-touch.log`). Walking and firing by touch in Semper Fi itself was not captured | not run |
 | Touch controls in Semper Fi (`devmap mak`, the briefing skipped with the on-screen A; `adb shell input` on the on-screen controls once the rescue is over, `viewpos` every three seconds) | **verified** (`b8b63c3`): the left stick walks (221 units, -10201.8 -18951.8 to -10152.7 -18736.3, and 160 more crouched); a drag on the right half turns (yaw 75.5 to 67.3); LT held aims down the sights; B crouches (the eye from 99.6 to 79.6); RB throws a grenade (4 to 3 on the counter, the arm and the burst in the picture); 59.7 frames a second in play. RT and X were pressed and the counter does not show a round gone or a reload: firing and reloading by touch in the campaign are **open** (they are seen in Zombies, above) (`flip-semperfi-touch-controls-sheet.png`, `flip-semperfi-touch-controls-hud.png`, `flip-semperfi-touch-controls.log`) | not run |
 | What the counter shows of a shot in Semper Fi, for the open touch test above (Windows, the scripted pad: RT 1.2 s, then X) | not run again: the Flip was not free. The earlier test held Fire while the three-second hold of Aim, sent by another `adb shell input`, was still down, and the counter was not on screen after it, which on Windows it is after any shot; `MW2_TRACE_LOOK=1` (`trigger:` lines) and the debug app's `TouchTrigger` lines in logcat say whether the press reached the pad | Windows, **verified**: the counter is hidden until a shot, then shows the rounds loaded as ticks and the rounds carried as a number; the weapon after the rescue fires once a pull, so 1.2 s of RT is one tick, and X puts one round back: 72 to 71 carried (`pc-semperfi-fire-reload-hud-sheet.png`) |
+| Firing by touch in Semper Fi, again (`84de9c3`; `devmap mak`, `MW2_TRACE_LOOK=1`, `adb shell input` on the on-screen controls after the rescue: Fire for 350 ms three times, a tap on X, a tap on Aim, which is a toggle, Fire twice, Aim again) | **verified** for firing, without Aim and with it: every press of Fire is in logcat (`TouchTrigger: rt down`, `up`) and in the game's poll within 17 ms (`trigger: lt 0 rt 1`, then `lt 1 rt 1` with Aim on), and each took one round off the counter, which comes on screen at the first shot: 8 ticks to 7, 6 and 5, then 4 and 3 down the sights; 59.9 frames a second in play. The tap on X did not reload (5 ticks and 72 carried before and after): `input tap` lifts the finger in the millisecond it put it down, the app hands the pad's state on at each touch event and the game reads the pad once a frame, so a press shorter than a frame is not seen; a press of 0.2 s on the scripted pad reloads on Windows (72 to 69, `pc-reload-ticks.png`). A press of X as long as a finger's is **open** on the phone (`flip-fire-sheet.png`, `flip-fire-ticks.png`, `flip-fire-logcat.txt`, `flip-fire-triggers.txt`, `flip-fire.log`) | not run |
+| Nazi Zombies for two in split screen (`84de9c3`; from the menus: Cooperative, Split-Screen, the second player joined with A, Game Mode Nazi Zombies, which the list has once `mis_01` is 20, Start Match. The first player by touch, the second by the scripted second pad, `a@2` and the like in `MW2_INPUT_LIVE`: no second controller was attached, and the menus were driven by the scripted first pad) | **verified**: the lobby lists both, the level shows the two views side by side as on Windows (`renderer: a 4x clear of pitch 240 at tile 1958 is drawn into the 1x surface of pitch 480 there`), the first player walked, turned and fired by touch (8 to 5 rounds), the second turned and fired (7 to 5), each sees the other's name; the zombies came through the windows and the match ended at "Game Over, You Survived 1 Round" with the scores, back to the lobby. 57.4 frames a second over 87 s of play with a frame written to the card every 60 (which is the stall once a second in the log), 57 to 59 on the app's counter; no unimplemented import (`flip-coop-sheet.png`, `flip-coop-1-lobby.png` to `-4-later.png`, `flip-coop-zombies.log`) | not run |
+| Semper Fi with the job workers waiting (`T_JOB_IDLE_WAIT_US` 100, [runtime/waw_job_wait.cpp](../runtime/waw_job_wait.cpp); the same app with `MW2_JOB_IDLE_WAIT_US=0` and unset in turn, the 232 s run above, 154 s of play each) | not run | **verified**: 117.1, 116.4 and 116.0 frames a second with the wait (the first of them the first visit, its pipelines compiled) against 114.5 and 113.5 without; under nine tenths of 120 for 4, 8 and 5% of the time against 16 and 25%; the slowest two seconds 102.5, 99.2 and 99.7 against 93.4 and 92.9 (`thor-mak-jobwait-*.log`) |
 | What holds Semper Fi under 120 | | **verified**: the processor, not the graphics chip. First visit 108.7 frames a second, second visit (pipelines out of the cache: 278 ms of compiling for 11,860) 110.1: the compiling is not it. The opening scene holds 117.9; the village fight 103 or so. The chip is at work 57% of the time (5.2 ms a frame) and the scene stays at 100% of its width, so the adaptive scale has nothing to give; the frames "waited for the processor" 43% of the time. The title's main thread takes 79% of a core and three of its worker threads 75, 74 and 68%, with the ring consumer (56%) and the recorder on the same five fast cores: 4.3 cores' worth on five, and each of those threads stands ready and waiting 17 to 44% of the time. No cheap fix was found: the three slower cores are a third as fast, and what the workers do with their 75% was not read (`thor-mak-cold.log`, `thor-mak-warm.log`) |
 | Sound by ear | **open** | **open** |
 
@@ -188,12 +191,13 @@ The app's unit tests run for this flavour as for the others
 
 ## Open, in order
 
-1. Co-op: split-screen Zombies on a phone (the second pad there); the
-   co-op campaign played through a level; a second copy joining a
-   System Link match (the campaign's executable still says "You must have
-   an active network connection" at Xbox LIVE and System Link: the
-   multiplayer's link answer is not in it); the System Link search and Xbox
-   LIVE specifics Call of Duty 4 has under `COD4_TITLE_MP`
+1. Co-op: split-screen Zombies with a second controller in a player's
+   hands (the phone's run above had the scripted pad for the second
+   player); the co-op campaign played through a level; a second copy
+   joining a System Link match (the campaign's executable still says "You
+   must have an active network connection" at Xbox LIVE and System Link:
+   the multiplayer's link answer is not in it); the System Link search and
+   Xbox LIVE specifics Call of Duty 4 has under `COD4_TITLE_MP`
    (`runtime/kernel/net.cpp`, `xam.cpp`).
 2. Zombies: a wall weapon and the box.
 3. Semper Fi on the AYN Thor: the title's worker threads wait by spinning.
@@ -210,9 +214,19 @@ The app's unit tests run for this flavour as for the others
    threads' worth runs on five fast cores, and each thread stands ready
    and waiting 18 to 35% of the time. Tried and not kept: a shared lock
    for the handle look-up measured 111.4 frames a second on the same run
-   (`thor-mak-reader-lock-trial.log`), no faster. What would help is the
-   loop itself waiting instead of spinning, which is the title's code and
-   not a change that is safe without knowing every caller.
+   (`thor-mak-reader-lock-trial.log`), no faster. Since: the workers wait.
+   The loop (sub_8242CEA0 calls sub_8242CBD8 for ever) has no wait of its
+   own, the console giving each worker a hardware thread, and one function
+   (sub_8242CF40) puts every entry into the queues; a worker that has
+   found nothing for 100 microseconds now waits until that function has
+   counted an entry in, or a millisecond has passed, and does not wait
+   while a queue still counts one (`runtime/waw_job_wait.cpp`, the
+   campaign's executable on Android only; `MW2_JOB_IDLE_WAIT_US`).
+   116.5 frames a second over three runs against 114.0 over two without,
+   and a third to a fifth of the time under 108 (the table above). The
+   main thread's own wait for its jobs (sub_8242CDC8) still goes round;
+   other waits before a worker sleeps (20, 500 microseconds) and the
+   multiplayer's executable were not measured.
 4. The launcher's report target (`launcher/report.cpp` has no entry: it
    falls to Modern Warfare 3's; the game has no public repository).
 5. The downloadable maps and the title update.

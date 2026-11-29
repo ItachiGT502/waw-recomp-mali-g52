@@ -895,6 +895,18 @@
 // middle of a frame; found in a two-player split screen of Nazi Zombies,
 // which stood here for good as the level began (a single view never came).
 #define T_D3D_QueryWait        82405778
+// The job system (waw_job_wait.cpp). A worker thread (sub_8242CEA0) calls
+// T_Job_WorkerLap for ever: it clears the workers' event (sub_822410A8,
+// NtClearEvent) and takes what the 27 queues hold (sub_8242C870) until a
+// pass over them finds nothing, and never waits. T_Job_Add (queue, entry)
+// is the one function that puts an entry in a queue: it counts it in at the
+// queue's +16, which is what a lap reads. The queues are 128 bytes each.
+#define T_Job_WorkerLap        8242CBD8
+#define T_Job_Add              8242CF40
+#define T_JOB_QUEUES           0x84E72880u
+#define T_JOB_QUEUE_COUNT      27u
+#define T_JOB_QUEUE_BYTES      128u
+#define T_JOB_QUEUE_READY      16u
 // Bink 1, linked in (the BINK section): MW2's three functions, each matched
 // once with MW2's size (tools/port_hooks.py).
 #define T_Bink_Open               824719B0   // 4120 bytes
@@ -2702,6 +2714,17 @@
 #define T_YIELD_SLEEP_US       100
 #else
 #define T_YIELD_SLEEP_US       0
+#endif
+
+// How long a job worker with nothing to take keeps going round its queues
+// before it waits for an entry to be added, in microseconds; 0 never waits,
+// as on the console, where each worker has a hardware thread to itself
+// (waw_job_wait.cpp; MW2_JOB_IDLE_WAIT_US says otherwise). On a phone only,
+// where the title's threads outnumber the fast cores.
+#if defined(T_Job_WorkerLap) && defined(__ANDROID__)
+#define T_JOB_IDLE_WAIT_US     100
+#else
+#define T_JOB_IDLE_WAIT_US     0
 #endif
 
 // The macros that turn a table entry into the symbols the recompiled code uses.
