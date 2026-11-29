@@ -101,6 +101,16 @@ the title's own code writes its own file, between frames, as Save and Quit
 would have. A save request that writes itself is not written twice.
 `MW2_NO_CHECKPOINT_WRITE=1` turns it off.
 
+World at War's campaign is the same engine two generations earlier and
+behaves the same: a level writes `Start Level Save` to the device, and
+`AUTOSAVE_LEVELSTART` and every autosave after it are committed in memory
+(SaveMemory's commit, `sub_82213020`; `savegame_lastcommit` is
+`sub_822472B0`). Before the hook had its two addresses, Resume Game after a
+restart loaded the level-start save and Semper Fi began again at its
+opening scene; the `Com_Error(7)` in such a run's log is the map loader's
+error summary, printed at every level load, and has nothing to do with it.
+`MW2_NO_CHECKPOINT_WRITE=1` turns it off here too.
+
 ## The profile (`kernel/profile.cpp`)
 
 MW2 keeps its own settings (controls, video, and what the player sets on the
