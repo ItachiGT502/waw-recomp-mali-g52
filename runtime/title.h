@@ -934,6 +934,12 @@
 #define T_G_FinishSaveRequest  821CE648
 #define T_SAVE_REQUEST_FLAGS   392u
 #define T_SAVE_REQUEST_WRITE   4u
+// Nazi Zombies commits a save too as a match begins
+// ("autosave\nazi_zombie_prototype-zombie_start", AUTOSAVE_LEVELSTART).
+// Written as it was committed, it took the place of the campaign's
+// checkpoint, the one file on the device, which Resume Game loads; unhooked,
+// a match wrote nothing. A request whose name begins so stays in memory.
+#define T_SAVE_NAME_KEPT_IN_MEMORY "autosave\\nazi_zombie"
 
 // the kernel's data imports: the image's own import records, found by their
 // (library, ordinal) words 0x000100AD, 0x00010059 and 0x00010193, each present once
