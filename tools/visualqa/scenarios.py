@@ -171,6 +171,8 @@ SUITE = [
     Scenario("waw-zombies", "waw", "CAMPAIGN", 180, "34:devmap nazi_zombie_prototype;80:god",
              "8:start,12:a,16:start,20:start,24:start", 86,
              "World at War, Nazi Zombies, Nacht der Untoten: the first rounds", combat_from=86),
+    Scenario("waw-bots", "waw", "MULTIPLAYER", 170, _LOCAL_MATCH + "mp_dome" + _BOTS_JOIN, _INTO_MATCH, _MATCH_PLAY,
+             "World at War, Dome: empty, then six bots", combat_from=_MATCH_FIGHT),
 ]
 
 
