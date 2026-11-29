@@ -917,6 +917,23 @@
 // 11860), 10900, 10941.
 #define T_DEV_PresentInterval  13596u   // D3DRS_PRESENTINTERVAL, where MW2 has it
 #define T_DEV_ProgressBlock    10896u   // the arena progress block, where MW2 has it
+// SaveMemory's commit, (save handle), as Advanced Warfare's: a handle whose
+// state (+0x100A0) is 4, waiting, becomes the committed one (5) and
+// EXE_CHECKPOINT_REACHED is printed; it answers 1, or 0 for any other state.
+// Reached from the script's CommitSave (sub_821DE090 through sub_821CBC18)
+// and from a request with flag 2 (sub_82213280, which falls into it).
+// `savegame_lastcommit` (sub_822472B0, registered in sub_822472F8) writes the
+// committed save: sub_82213168, then sub_82212438 the package and the file
+// (checkpoint_save.cpp).
+#define T_SaveMemory_Commit    82213020
+// What finishes a queued save request, (request, save handle): flag 2 of the
+// request's word at +392 commits it and flag 4 writes it to the device
+// (sub_821CBA60). The script's SaveGame and SaveGameNoCommit give 2 and 1; a
+// level's start gives 6 ("Start Level Save", sub_822BFCB8), the one write
+// the title makes itself outside Save and Quit.
+#define T_G_FinishSaveRequest  821CE648
+#define T_SAVE_REQUEST_FLAGS   392u
+#define T_SAVE_REQUEST_WRITE   4u
 
 // the kernel's data imports: the image's own import records, found by their
 // (library, ordinal) words 0x000100AD, 0x00010059 and 0x00010193, each present once
