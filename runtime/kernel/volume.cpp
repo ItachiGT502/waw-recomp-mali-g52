@@ -208,12 +208,17 @@ std::shared_ptr<ReadVolume> ReadVolume::OpenDisc(const std::string& source, std:
         folder.directory = true;
         volume->entries_.try_emplace(Key(file.name.substr(0, file.name.find('/'))), folder);
     }
-#if defined(BO3_TITLE)
+#if defined(BO3_TITLE) || defined(WAW_TITLE)
+// (World at War reads its spoken lines and streamed music three and more
+// folders down, voiceovers\makin\mast and stream\music\mission\...: from
+// the disc image they were not found and a level's dialogue was silent.)
     // Black Ops III's disc keeps its sound banks two folders down
-    // (snd\en\<bank>), and the title lists a folder before it reads from it
-    // (files.cpp), as it does a package's: so the files further down are
-    // here too, and every folder knows what it holds.
+    // (snd\en\<bank>): the files further down are here too.
     for (const auto& file : listing->DeepFiles()) volume->entries_[Key(file.name)] = Entry{ file.size, file.offset };
+#endif
+#if defined(BO3_TITLE)
+    // Black Ops III lists a folder before it reads from it (files.cpp), as it
+    // does a package's: so every folder knows what it holds.
     for (const auto* files : { &listing->Files(), &listing->FolderFiles(), &listing->DeepFiles() })
         for (const auto& file : *files)
         {
