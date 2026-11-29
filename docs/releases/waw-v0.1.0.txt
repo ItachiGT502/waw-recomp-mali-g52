@@ -1,0 +1,21 @@
+Call of Duty: World at War for Android v0.1.0
+
+The first release. The app contains no game: it builds the game on your device from your own Xbox 360 disc image (.iso), with no PC.
+
+New
+- The campaign: New Game from the menus; Semper Fi was played on an AYN Thor (about 116 FPS) and a Retroid Pocket Flip 2 (59 FPS).
+- Nazi Zombies: Nacht der Untoten, the map on the disc, from its own entry on the app's start screen (118 and 59 FPS).
+- Nazi Zombies for two in split screen on one device, with a second controller.
+- Multiplayer: System Link matches your device hosts, with up to 17 bots (Bots on the start screen).
+- Touch controls, or a controller. The app is in 14 languages.
+- Setup: pick your .iso, Build the game, Play. The disc supported is the USA/Europe disc of 2008; any other is refused.
+
+Known issues
+- No level has been played to its end, and most were never opened. Saving was checked on Windows only.
+- Co-op and multiplayer between two devices do not work yet: no Xbox LIVE, no Find Match.
+- Map packs and the title update (the later Zombies maps) are not supported.
+- The AYN Thor drops to about 105 FPS in Semper Fi's village fight.
+- The first minutes on a fresh install stutter while shaders compile.
+- Only Snapdragon phones with an Adreno GPU were tested (two devices).
+
+Never share the game code you build: it contains the game. Unofficial fan project, not affiliated with Activision, Treyarch or Microsoft.
