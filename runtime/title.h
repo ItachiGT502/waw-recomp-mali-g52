@@ -730,6 +730,10 @@
 
 #define MW2_TITLE_NAME  "WaW multiplayer"
 #define T_ENTRY_POINT   0x8238F5B0u          // the XEX header's ENTRY_POINT
+// Its Xbox LIVE lobbies are Call of Duty 4's (kernel/xam.cpp): a Find Match
+// search asked again, and the skill the host reads before it makes the teams
+// ("Making balanced teams" for good without an answer; seen with two copies).
+#define T_IW3_LIVE 1
 
 // The campaign's entries below. Cbuf_AddText, Com_Printf and R_VideoSizes
 // are the campaign's functions instruction for instruction, each matched
@@ -974,6 +978,9 @@
 
 #define MW2_TITLE_NAME  "CoD4 multiplayer"
 #define T_ENTRY_POINT   0x82103AC8u          // the XEX header's ENTRY_POINT
+// Its Xbox LIVE lobbies need a Find Match search asked again and the skill
+// read answered (kernel/xam.cpp).
+#define T_IW3_LIVE 1
 
 // The campaign's entries below, each found in this executable by the
 // campaign function's own instructions: the same sequence of opcodes, matched
