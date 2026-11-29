@@ -1,0 +1,58 @@
+// What Find Match offers World at War on a relay, in the title's playlist
+// format (docs/relay.md, "Playlists"). Written for this project: the maps and
+// the script game types are the disc's own names, nothing else is the
+// publisher's. Raise `version` when the file changes.
+version 1
+
+gametype tdm
+name english "Team Deathmatch"
+script war
+teambased
+
+gametype ffa
+name english "Free-for-all"
+script dm
+
+category player
+name english "Player Match"
+description english "Team Deathmatch and Free-for-all on the disc's maps."
+
+playlist 0
+categories player
+name english "Team Deathmatch"
+description english "Two teams, most kills wins."
+minparty 1
+maxparty 9
+mp_airfield,tdm,1
+mp_asylum,tdm,1
+mp_castle,tdm,1
+mp_courtyard,tdm,1
+mp_dome,tdm,1
+mp_downfall,tdm,1
+mp_hangar,tdm,1
+mp_makin,tdm,1
+mp_outskirts,tdm,1
+mp_roundhouse,tdm,1
+mp_seelow,tdm,1
+mp_shrine,tdm,1
+mp_suburban,tdm,1
+
+playlist 1
+categories player
+name english "Free-for-all"
+description english "Every player for themselves."
+minparty 1
+maxparty 8
+mp_airfield,ffa,1
+mp_asylum,ffa,1
+mp_castle,ffa,1
+mp_courtyard,ffa,1
+mp_dome,ffa,1
+mp_downfall,ffa,1
+mp_hangar,ffa,1
+mp_makin,ffa,1
+mp_outskirts,ffa,1
+mp_roundhouse,ffa,1
+mp_seelow,ffa,1
+mp_shrine,ffa,1
+mp_suburban,ffa,1
