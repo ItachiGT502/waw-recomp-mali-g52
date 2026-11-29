@@ -141,17 +141,17 @@ the controller.
 | | | Measured |
 |---|---|---|
 | Campaign: New Game from the menus, Semper Fi (the briefing, the camp, the rescue, the village fight) | ✅ | Flip 2: 59.4 FPS in play, 96.7% of frames on time. Thor: 116.5 FPS over five runs, 4 to 8% of the time under 108; the village fight is the slowest part |
-| Campaign: checkpoints and Resume Game | ✅ | Flip 2 (scripted): Semper Fi to its first autosave in the village, the app closed, a Nazi Zombies match, the app closed, then Resume Game: the player stands where the autosave was made. Again with the release-signed app and the game built on the device: the checkpoint at the beach after the rescue, the app force-stopped, Resume Game back at the beach. A checkpoint is written to the save as the game makes it, so closing the app any way keeps it. One level, one checkpoint; not run on the Thor |
+| Campaign: checkpoints and Resume Game | ✅ | Flip 2 (scripted): Semper Fi to its first autosave in the village, the app closed, a Nazi Zombies match, the app closed, then Resume Game: the player stands where the autosave was made. Again with the release-signed app and the game built on the device, on both: the checkpoint at the beach after the rescue, the app force-stopped, Resume Game back at the beach. A checkpoint is written to the save as the game makes it, so closing the app any way keeps it. One level, one checkpoint |
 | Campaign: a second level (Eviction) | ⚠️ | on Windows only: it loads and plays, 55 to 60 FPS |
 | Nazi Zombies: Nacht der Untoten from the app's entry | ✅ | Flip 2: 58.9 FPS, zombies come through the windows and are killed (500 to 1020 points). Thor: 117.7 FPS |
 | Nazi Zombies: rounds, points, buying a door | ⚠️ | on Windows: rounds 1 to 4, an Insta-Kill, the first door bought for 1000. On the phones only the first rounds |
 | Nazi Zombies for two, split screen | ⚠️ | Flip 2: a match from the menus to "Game Over, You Survived 1 Round" and back to the lobby, 57.4 FPS. The first player played by touch; the second controller was scripted (none was at hand) |
 | Multiplayer: a System Link match your device hosts | ✅ | Thor: Dome, Team Deathmatch, 117.4 FPS (scripted) |
-| Multiplayer with bots (**Bots**, up to 17) | ✅ | Flip 2: seven bots on Dome, both teams filled, the score at 120 to 120, 59.4 FPS. Not run on the Thor |
+| Multiplayer with bots (**Bots**, up to 17) | ✅ | Flip 2: seven bots on Dome, both teams filled, the score at 120 to 120, 59.4 FPS. Thor: six bots on Dome (scripted, visualqa), 117.4 FPS |
 | Touch controls | ✅ | Flip 2, Semper Fi: walk, turn, aim, crouch, grenade, fire (each press one round) and reload, 59.9 FPS |
-| Setting up with no PC: the disc image found by itself, the game built on the device | ✅ | A fresh install of the release-signed app on both: the image was found by itself (on the Flip 2's SD card, in the Thor's Download folder), the build tools were downloaded and installed (Android asked for notifications, to allow the install, and to install), and the game was built in 4 min 30 s on the Flip 2 (4.0 GB of memory free at least, battery 32.5 °C) and 2 min 37 s on the Thor (10.1 GB, 30 °C): 172 files, eight compilers. New Game then opened Semper Fi from what was built, at 60 and 119 FPS |
-| Recorded and every frame checked (`tools/visualqa`): Semper Fi's village fight, Nacht der Untoten's first rounds, Dome with six bots | ✅ | All three pass on both, on the bundled Turnip driver. Flip 2: 60.4, 59.9 and 60.3 FPS, the longest frame 88, 66 and 65 ms. Thor: 111.1, 117.3 and 117.5 FPS, the longest frame 51, 47 and 49 ms; in the village fight, a first visit while the screen was recorded, 30% of the time was under 108 |
-| Sound | ✅ | the game's mix in the campaign, Nazi Zombies and the multiplayer, on Windows and the Flip 2: no clipping, not noise (spectral flatness 0.0001 to 0.005; 0.38 to 0.56 before the fix). whisper transcribes Semper Fi's briefing and the hut's dialogue on both. Played from the disc image, the dialogue and music files are found (none missing on the Flip 2). On Windows nearly every frame is dropped before the sound device; not explained yet |
+| Setting up with no PC: the disc image found by itself, the game built on the device | ✅ | A fresh install of the release-signed app on both: the image was found by itself (on the Flip 2's SD card, in the Thor's Download folder), the build tools were downloaded and installed (Android asked for notifications, to allow the install, and to install), and the game was built in 4 min 30 s on the Flip 2 (4.0 GB of memory free at least, battery 32.5 °C) and 2 min 34 s on the Thor (9.9 GB, 29 °C): 172 files, eight compilers. New Game then opened Semper Fi from what was built, at 60 and 119 FPS |
+| Recorded and every frame checked (`tools/visualqa`): Semper Fi's village fight, Nacht der Untoten's first rounds, Dome with six bots | ✅ | All three pass on both, on the bundled Turnip driver. Flip 2: 60.4, 59.9 and 60.3 FPS, the longest frame 88, 66 and 65 ms. Thor: 113.6, 117.6 and 117.4 FPS, the longest frame 48, 72 and 79 ms; the village fight, a first visit while the screen was recorded, is the slowest part |
+| Sound | ✅ | the game's mix in the campaign, Nazi Zombies and the multiplayer, on Windows and both phones: no clipping, not noise (spectral flatness 0.0001 to 0.005; 0.38 to 0.56 before the fix). whisper transcribes Semper Fi's briefing and the hut's dialogue on all three. Played from the disc image, the dialogue and music files are found (none missing on either phone). On Windows nearly every frame is dropped before the sound device; not explained yet |
 
 ## Known limits
 
@@ -161,9 +161,9 @@ This is a first release. What has **not** been shown:
   has been played from its start through the village fight on both phones;
   Eviction was opened on Windows. The other thirteen levels load from the
   same code and were never opened. Expect a level somewhere that stops you.
-- **Saving was checked on one level.** Semper Fi's first checkpoint comes
-  back with Resume Game on the Flip 2 after the app was closed; no other
-  level's was tried, and Mission Select after a finished level was not.
+- **Saving was checked on one level.** Semper Fi's checkpoint at the beach
+  comes back with Resume Game on both phones after the app was closed; no
+  other level's was tried, and Mission Select after a finished level was not.
 - **Nazi Zombies is the disc's one map**, Nacht der Untoten. Verrückt, Shi
   No Numa and Der Riese came as paid map packs with a title update, and
   neither is supported. On the phones only the first rounds were played; a
