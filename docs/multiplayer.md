@@ -965,6 +965,68 @@ both, and Call of Duty 4's Find Match for eight minutes of a match. One
 Modern Warfare 3 join ended in "Server connection timed out" while a third
 game was compiling shaders on the same PC, and passed when run again.
 
+On 29 November 2026 the four published games were built from one source and
+two copies of each on one Windows PC met by Find Match in Team Deathmatch
+through the same relay, both scoreboards listing both: Modern Warfare 3 on
+Lockdown (`proof_reg_mw3_pcpc.png`), Modern Warfare 2
+(`proof_reg_mw2_pcpc.png`), Call of Duty 4 (`proof_reg_cod4_pcpc.png`) and
+Advanced Warfare with title update 17 on Horizon (`awmp17`,
+`proof_reg_aw_tu17_pcpc.png`; its playlist's picture in Find Match is the
+missing-image checker). No match was played to its end.
+
+## The notice when a run cannot go online
+
+A mode that needs Xbox LIVE in a run that is not on it has the title ask the
+first controller to sign in (`XamShowSigninUI`). The console showed its
+sign-in screen; here the player is told why (`online::WhyNotLive`,
+`runtime/signin.cpp`): no network chosen, a network that did not start, or a
+network that carries no Xbox LIVE for this game. On Windows and Linux it is
+a screen titled XBOX LIVE that A or B shuts; in the Android app it is a line
+over the game (`NativeListener.onNotice`), at most once in eight seconds.
+A title that says so itself does not ask.
+
+## World at War online (29 November 2026)
+
+The disc's builds go online through a relay (`MW2_NETWORK=server`; the
+launcher's NETWORK, the Android app's Settings, Network, Online), and the
+relay itself is unchanged: a relay with no playlists of its own is offered
+the build's (`relay/playlists_waw.info`).
+
+- **The multiplayer** (`wawmp`): Xbox LIVE's Find Match, and System Link's
+  Join Game and Create Game. Its lobbies are Call of Duty 4's (`T_IW3_LIVE`:
+  the search asked again, the skill read answered; without them the lobby
+  stayed at "Making balanced teams").
+- **Cooperative and Nazi Zombies** are the campaign executable's (`waw`),
+  with Xbox LIVE and System Link menus of their own. It has a network link
+  when an online service started (`T_COOP_ONLINE`, `kernel/net.cpp`) and
+  reads the `categoryCoop` and `playlistCoop` blocks of the playlists: Find
+  Match lists Co-Op Campaign and Nazi Zombies. The Android app gives the
+  campaign run the network setting (`Title.coopOnline`).
+- **With no network chosen** the title does not ask for a sign-in, so the
+  notice above is not shown: its Cooperative menu's Xbox LIVE says the
+  title's own "You must have an active network connection to play online or
+  System Link matches" (`proof_notice_pc_waw_own.png`).
+
+Seen through the public relay, two copies on one Windows PC unless a phone
+is named; a pass is both players in the match and both scoreboards listing
+both. Nobody scored.
+
+| Mode | Seen | Evidence |
+|---|---|---|
+| Find Match, Team Deathmatch | both in one match | `proof_waw_mp_rerun_pcpc.png` |
+| System Link: Create Game on one, Join Game's list on the other (Airfield, Team Deathmatch) | the list names the host, map, players and mode; both spawn, on opposite teams | `proof_waw_systemlink_pcpc.png` |
+| Cooperative, Xbox LIVE, Find Match, Co-Op Campaign | the second copy finds the first one's lobby; both in "Blood & Iron", each sees the other's tank | `proof_waw_coop_campaign_pcpc.png` |
+| Nazi Zombies, Find Match | both in Nacht der Untoten; again a PC and the AYN Thor | `proof_waw_zombies_pcpc.png`, `proof_waw_zombies_pc_phone.png` |
+
+Not done or not right:
+
+- No match was played to its end, and no co-op level past its start.
+- The co-op host logged one `Com_Error(7)` with no text as the level
+  started; the level went on for both.
+- The co-op playlists' picture in Find Match is the missing-image checker.
+- Two phones and private matches were not tried.
+
+
 ## Switches
 
 | switch | effect |
