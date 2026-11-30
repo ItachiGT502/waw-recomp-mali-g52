@@ -917,6 +917,34 @@
 #define T_USERCMD_WEAPON_SHIFT    24u
 #define T_USERCMD_MOVE            0x16u
 
+// Unlocks (iw3_unlock_all.cpp, MW2_UNLOCK_ALL), as Call of Duty 4's
+// multiplayer has them: the one caller of the three operators, the stat read
+// of `stat` (inlined in that caller here) and `statRangeAnyBitsSet`
+// (sub_822900F8), and the users of "dvarint( %s ) = %i" and its two
+// neighbours.
+#define T_UI_RunOperator          82291A28   // 9912 bytes
+#define T_UI_StatRead             822E5278   // (controller, index) -> value
+#define T_UI_StatWrite            822E53D8   // (controller, index, value)
+#define T_Stats_Init              822E6428   // (controller)
+#define T_CG_ServerCommand        8218BA00
+#define T_UI_OpDvarInt            8228F800   // (operand, result)
+#define T_UI_OpDvarBool           8228F718
+
+// The class slots a prestige opens (Custom 6 to 10). The menus' statements
+// are run by sub_822941B8 (controller, statement {count, entries}, result),
+// an entry {0, operator} or {1, type, value}. The match's script asks too:
+// maps/mp/gametypes/_class.gsc's `self getstat( 2326 )`, the method the
+// table at 0x82487F08 names "getstat", which reads the client's stat through
+// sub_8227F8A8(client, index). The script's position is the first word of
+// the frame the VM's state points at (+12), right behind the call: the
+// method's two bytes, the call's opcode, `self` (0x0F) and before that the
+// number as the script wrote it, opcode 0x06 and sixteen bits.
+#define T_UI_RunStatement         822941B8   // (controller, statement, result)
+#define T_Scr_GetStat             8223A470   // (the player's entity reference)
+#define T_SV_GetClientStat        8227F8A8   // (client, index) -> value
+#define T_DATA_ScrVmFrame         0x85BB3FA4u
+#define T_SCR_OP_UnsignedShort    0x06u
+
 #elif defined(WAW_TITLE)
 
 #define MW2_TITLE_NAME  "WaW campaign"
@@ -1016,6 +1044,22 @@
 #define T_CLIENT_VALID            0u
 #define T_CLIENT_ORIGIN           0u
 #define T_CLIENT_ANGLES           0u
+
+// Unlocks (iw3_unlock_all.cpp, MW2_UNLOCK_ALL): the menus' operators as the
+// multiplayer's block has them, found the same way; the co-op lobbies read
+// the stats. T_Dvar_GetIntByName is what the menus' own code asks
+// "mis_01" and "mis_01_unlock" through (nine places: an entry is locked while
+// the first is under the second), and T_DATA_MissionUnlockName is the second
+// name's one copy in the image, which those nine pass.
+#define T_UI_RunOperator          8224D848   // 8916 bytes
+#define T_UI_StatRead             822A41F0   // (controller, index) -> value
+#define T_UI_StatWrite            822A4350   // (controller, index, value)
+#define T_Stats_Init              822A52D8   // (controller)
+#define T_CG_ServerCommand        82124AE0
+#define T_UI_OpDvarInt            8224BA30   // (operand, result)
+#define T_UI_OpDvarBool           8224B948
+#define T_Dvar_GetIntByName       82275618   // (name) -> value
+#define T_DATA_MissionUnlockName  0x82032CD8u
 
 
 #elif defined(COD4_TITLE) && defined(COD4_TITLE_MP)
@@ -1192,6 +1236,26 @@
 #define T_DATA_AimAssistState     0x823A7188u
 #define T_AIMASSIST_FOV_SCALE     96u
 
+// Unlocks (iw3_unlock_all.cpp, MW2_UNLOCK_ALL). A menu's expression is run an
+// operator at a time by sub_821F61D8, the one caller of `stat` (sub_821F4968)
+// and `statRangeAnyBitsSet` (sub_821F4830); both read a stat through
+// sub_821A1CC8(controller, index): a byte under 2000, 32 bits from there to
+// 3497. The dvar operators are the users of "dvarint( %s ) = %i" and
+// "dvarbool( %s ) = %i": (operand, result), the operand {type, value} with a
+// name's address under type 2, the result {0, the number}.
+#define T_UI_RunOperator          821F61D8   // 5980 bytes
+#define T_UI_StatRead             821A1CC8   // (controller, index) -> value
+// Every write of a stat on this machine. Three kinds of caller: the stats'
+// first values (T_Stats_Init runs "exec mp/stats_init.cfg" at once), what
+// the server sends its client, the rank script's setStat among it
+// (T_CG_ServerCommand, the user of "announcement message"), and the menus'
+// and the console's commands.
+#define T_UI_StatWrite            821A2140   // (controller, index, value)
+#define T_Stats_Init              821A24F8   // (controller)
+#define T_CG_ServerCommand        822F2C40
+#define T_UI_OpDvarInt            821F52A0   // (operand, result)
+#define T_UI_OpDvarBool           821F53A8
+
 #elif defined(COD4_TITLE)
 
 #define MW2_TITLE_NAME  "CoD4 campaign"
@@ -1263,6 +1327,12 @@
 #define T_AIM_INPUT_LOCAL_CLIENT  40u
 #define T_DATA_AimAssistState     0x82373408u
 #define T_AIMASSIST_FOV_SCALE     96u
+
+// Unlocks (iw3_unlock_all.cpp, MW2_UNLOCK_ALL): the menus' dvar operators,
+// the users of "dvarint( %s ) = %i" and "dvarbool( %s ) = %i" as in the
+// multiplayer's block. The campaign's menus read no stats.
+#define T_UI_OpDvarInt            821AA670   // (operand, result)
+#define T_UI_OpDvarBool           821AA778
 
 #elif defined(MW3_TITLE) && defined(MW3_TITLE_MP)
 
