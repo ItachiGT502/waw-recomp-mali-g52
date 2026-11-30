@@ -79,6 +79,9 @@ if(BUILD_TESTING)
     # Which of Advanced Warfare's executables is given which of a player's
     # packages: the rules alone, on packages the test names.
     mw3_runtime_test(content_route_test)
+    # The program of each of a title's two executables, Black Ops III's
+    # zombies among them, which its main menu starts by name.
+    mw3_runtime_test(next_title_test)
     # Which game type Advanced Warfare's multiplayer is loading, and that the
     # port's Exo Zombies bots' script is loaded in that mode's matches alone
     # (C0022).
@@ -690,6 +693,8 @@ elseif(MW2_TITLE STREQUAL "cod4mp")
     set(playlists_path "${CMAKE_SOURCE_DIR}/relay/playlists_cod4.info")
 elseif(MW2_TITLE STREQUAL "awmp" OR MW2_TITLE STREQUAL "awmp17")
     set(playlists_path "${CMAKE_SOURCE_DIR}/relay/playlists_aw.info")
+elseif(MW2_TITLE STREQUAL "bo3" OR MW2_TITLE STREQUAL "bo3zm")
+    set(playlists_path "${CMAKE_SOURCE_DIR}/relay/playlists_bo3.info")
 # Its campaign executable reads the same file for Cooperative and Nazi Zombies.
 elseif(MW2_TITLE STREQUAL "wawmp" OR MW2_TITLE STREQUAL "waw")
     set(playlists_path "${CMAKE_SOURCE_DIR}/relay/playlists_waw.info")
