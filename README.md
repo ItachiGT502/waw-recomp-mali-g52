@@ -168,13 +168,15 @@ This is a first release. What has **not** been shown:
   No Numa and Der Riese came as paid map packs with a title update, and
   neither is supported. On the phones only the first rounds were played; a
   wall weapon and the mystery box were not tried anywhere.
-- **Co-op on two devices does not work yet.** The campaign's and Zombies'
-  Xbox LIVE and System Link menus say "You must have an active network
-  connection". Co-op is split screen on one device, which needs a second
+- **Online play was seen on Windows, and once with a phone.** With the
+  network set to a relay (**Settings**, **Network**, **Online**), two PC
+  copies met in the multiplayer's Find Match and System Link, in the co-op
+  campaign's Find Match (the start of "Blood & Iron") and in Nazi Zombies'
+  Find Match; a PC and an AYN Thor met in Nazi Zombies. Two phones were not
+  tried, no match or level was played to its end, and private matches were
+  not tried ([docs/multiplayer.md](docs/multiplayer.md#world-at-war-online-29-november-2026)).
+  Without a relay, co-op is split screen on one device, which needs a second
   controller; it was tried with a scripted one.
-- **Multiplayer between two devices has not been tried**, by System Link or
-  online, and there is no Find Match. What works is a match your own device
-  hosts, alone or with bots.
 - **Map packs and the title update are not supported.** Skip **Add DLC**.
 - **The frame rate is not locked.** The Flip 2 holds 57 to 60. The Thor
   runs Semper Fi's village fight at about 103 to 110 and the rest at 116 to
@@ -234,7 +236,7 @@ How it works: [docs/android.md](docs/android.md#looking-by-touch).
 | Android did not ask to install the build tools, or you tapped Cancel | Tap **Retry**. If Android says the app isn't allowed to install unknown apps: **Settings**, turn on **Allow from this source**, go back once, then **Install** |
 | The build stopped or failed | What was done is kept: tap **Retry**. If it fails again, tap **Share log** under it and attach the file to an issue |
 | Nazi Zombies is "Locked" in the co-op lobby's Game Mode | The game unlocks it there when the campaign is finished. Alone, use the app's **NAZI ZOMBIES** entry |
-| "You must have an active network connection" in the campaign's Cooperative menu | Xbox LIVE and System Link co-op do not work yet; **Split-Screen** does |
+| "You must have an active network connection" in the campaign's Cooperative menu | The game was started with no network: set **Settings**, **Network**, **Online** and start it again. **Split-Screen** needs none |
 | Reload or another button does nothing by touch | Hold it for a moment: a very short tap is not seen |
 | Black screen, or a picture of noise | The app says why, or asks whether the picture is wrong, with the graphics chip and driver: take the driver it offers (or pick one in **Settings → Graphics driver**) and send **Share log** |
 | Low frame rate or choppy sound | Send the log (LOG → SHARE) with your device's name and the level |

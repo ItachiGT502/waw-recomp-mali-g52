@@ -195,12 +195,12 @@ The app's unit tests run for this flavour as for the others
 
 1. Co-op: split-screen Zombies with a second controller in a player's
    hands (the phone's run above had the scripted pad for the second
-   player); the co-op campaign played through a level; a second copy
-   joining a System Link match (the campaign's executable still says "You
-   must have an active network connection" at Xbox LIVE and System Link:
-   the multiplayer's link answer is not in it); the System Link search and
-   Xbox LIVE specifics Call of Duty 4 has under `COD4_TITLE_MP`
-   (`runtime/kernel/net.cpp`, `xam.cpp`).
+   player); the co-op campaign played through a level. Online, two copies
+   meet in the multiplayer's Find Match and System Link and in the campaign
+   executable's Co-Op Campaign and Nazi Zombies
+   ([multiplayer.md](multiplayer.md#world-at-war-online-29-november-2026));
+   open there: two phones, a match or a level to its end, private matches,
+   the co-op host's one `Com_Error(7)` at a level's start.
 2. Zombies: a wall weapon and the box.
 3. Semper Fi on the AYN Thor: the title's worker threads wait by spinning.
    Profiled on the device on 28 November 2026 (`simpleperf record -g`,
