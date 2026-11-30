@@ -930,6 +930,21 @@
 #define T_UI_OpDvarInt            8228F800   // (operand, result)
 #define T_UI_OpDvarBool           8228F718
 
+// The class slots a prestige opens (Custom 6 to 10). The menus' statements
+// are run by sub_822941B8 (controller, statement {count, entries}, result),
+// an entry {0, operator} or {1, type, value}. The match's script asks too:
+// maps/mp/gametypes/_class.gsc's `self getstat( 2326 )`, the method the
+// table at 0x82487F08 names "getstat", which reads the client's stat through
+// sub_8227F8A8(client, index). The script's position is the first word of
+// the frame the VM's state points at (+12), right behind the call: the
+// method's two bytes, the call's opcode, `self` (0x0F) and before that the
+// number as the script wrote it, opcode 0x06 and sixteen bits.
+#define T_UI_RunStatement         822941B8   // (controller, statement, result)
+#define T_Scr_GetStat             8223A470   // (the player's entity reference)
+#define T_SV_GetClientStat        8227F8A8   // (client, index) -> value
+#define T_DATA_ScrVmFrame         0x85BB3FA4u
+#define T_SCR_OP_UnsignedShort    0x06u
+
 #elif defined(WAW_TITLE)
 
 #define MW2_TITLE_NAME  "WaW campaign"
