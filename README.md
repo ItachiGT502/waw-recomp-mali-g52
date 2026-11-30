@@ -193,6 +193,10 @@ What has been checked and what is open, in detail:
 
 ## Tips
 
+- **Everything is unlocked** from the start (Settings → Multiplayer →
+  "Unlock everything", on by default); what you earn yourself is kept
+  ([docs/unlocks.md](docs/unlocks.md)).
+
 - **Bots.** Tap **Bots** on the app's start screen, choose how many, then
   **Multiplayer** and host a **System Link** game.
 - **Settings** are on the app's start screen: controls, graphics, files. In
