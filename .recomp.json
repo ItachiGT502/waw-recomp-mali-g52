@@ -1,0 +1,39 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Call of Duty: World at War",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "original": {
+    "region": "USA/Europe",
+    "revision": "the 2008 game disc as it is, no title update",
+    "serial": "4156081C"
+  },
+  "project": "WaW Recompiled",
+  "status": "in-progress",
+  "targets": [
+    "Android"
+  ],
+  "toolchain": "XenonRecomp",
+  "approach": "Static recompilation of the Xbox 360 executables with XenonRecomp, built on the player's own device from their own disc, with a small runtime standing in for the console (Vulkan graphics, audio, controllers)",
+  "maintainers": [
+    {
+      "name": "yassinsolim",
+      "link": "https://github.com/yassinsolim"
+    }
+  ],
+  "links": [
+    {
+      "label": "Discord",
+      "url": "https://yassin.app/discord"
+    },
+    {
+      "label": "Releases",
+      "url": "https://github.com/yassinsolim/waw-recomp/releases"
+    }
+  ],
+  "help": [
+    "Campaign levels played to their end by a person",
+    "Testing on devices other than a Snapdragon with an Adreno GPU"
+  ],
+  "notes": "A first release: the campaign, Nazi Zombies (Nacht der Untoten) and the multiplayer with bots start and play on the AYN Thor and Retroid Pocket Flip 2 (103 to 118 and 57 to 60 FPS), and on a Mali-G57 at 20 to 26; read the README's Known limits. Needs your own disc. Unofficial fan project, no game data in the repository."
+}
