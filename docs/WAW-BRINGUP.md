@@ -232,7 +232,11 @@ The app's unit tests run for this flavour as for the others
 4. Done: the launcher's report target is World at War's own repository
    and form option (`launcher/report.cpp`, compiled with this title's
    defines; the repository is private until the owner releases it).
-5. The downloadable maps and the title update.
+5. The downloadable maps and the title update. DLC is hidden until the map
+   packs and the title update are proven: the app offers no DLC step in its setup (two
+   steps, the disc and the build) and no Add DLC in the launcher, as Black
+   Ops' does (`Dlc.offered`, `SetupStepsTest`); the packs need the title
+   update, which this port does not run.
 6. The app's Nazi Zombies text: the thirteen translations were read for
    sense on 28 November 2026, without a native reader. French, Korean and
    Turkish were put in the register the rest of each file uses (vous, 해요,
