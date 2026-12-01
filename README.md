@@ -27,10 +27,10 @@ Other games: [Modern Warfare 3](https://github.com/yassinsolim/mw3-recomp)
 
 | Device | Chip, GPU | Android | Tested | Measured FPS in World at War |
 |---|---|---|---|---|
-| AYN Thor (120 Hz) | Snapdragon 8 Gen 2, Adreno 740 | 13 | **yes** | 109 to 118 |
+| AYN Thor (120 Hz) | Snapdragon 8 Gen 2, Adreno 740 | 13 | **yes** | 103 to 118 |
 | Retroid Pocket Flip 2 (60 Hz) | Snapdragon 865, Adreno 650 | 13 | **yes** | 57 to 60 |
 | Any other Snapdragon | Adreno 6xx, 7xx, 8xx | 10 or later | no | none measured |
-| Mali, Xclipse, PowerVR | untested | 10 or later | no | none measured |
+| Mali, Xclipse, PowerVR | not measured with this game yet; Mali-G52, G72, G76 and older not supported | 10 or later | no | none measured |
 
 ## Quick start
 
@@ -119,7 +119,9 @@ and attach that file. See [Known limits](#known-limits) and
   image any other way.
 - **An Android 10 or newer device with a Snapdragon 865 or better**, 8 GB of
   RAM recommended. Tested: AYN Thor (Snapdragon 8 Gen 2) and Retroid Pocket
-  Flip 2 (Snapdragon 865). Mali GPUs are untested with this game.
+  Flip 2 (Snapdragon 865). Mali has not been measured with this game yet,
+  not even on the project's own Mali phone (a Skyth K56, Mali-G57 MC1);
+  Mali-G52, G72, G76 and older are refused at start-up.
 - **About 8 GB free** for the disc image, on the device or an SD card, plus
   about 1 GB on the device's own storage while the game is built. The game
   plays from the image where it is and copies nothing but its two
