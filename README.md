@@ -1,7 +1,9 @@
 [![Latest release](https://img.shields.io/github/v/release/yassinsolim/waw-recomp?label=release)](https://github.com/yassinsolim/waw-recomp/releases/latest) [![Downloads](https://img.shields.io/github/downloads/yassinsolim/waw-recomp/total?label=downloads)](https://github.com/yassinsolim/waw-recomp/releases) [![Join our Discord](https://img.shields.io/badge/Discord-join%20our%20server-5865F2?logo=discord&logoColor=white)](https://yassin.app/discord) **Help, news and requests: [join our Discord](https://yassin.app/discord).**
 
 # WaW Recompiled: Call of Duty: World at War on Android
-<!-- CLIP SPOT: the cutscene clip goes here once the owner has approved it (a short looping clip of this app, no old clips). Delete this comment when it goes in. -->
+[![World at War running natively on an AYN Thor: the opening of Semper Fi](docs/media/waw-cutscene.webp)](https://github.com/yassinsolim/waw-recomp/releases/latest)
+
+*Recorded on an AYN Thor, played from the author's own disc: the opening of Semper Fi, 119 FPS on average (the app's own counter, top left).*
 
 A native Android port of *Call of Duty: World at War*, recompiled from
 **your own Xbox 360 disc**: the campaign, Nazi Zombies and the multiplayer
