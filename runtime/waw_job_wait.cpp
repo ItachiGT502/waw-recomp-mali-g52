@@ -19,6 +19,7 @@
 #include "env.h"
 #include "guest.h"
 #include "log.h"
+#include "kernel/objects.h"
 
 #ifdef T_Job_WorkerLap
 #include <atomic>
@@ -86,12 +87,17 @@ GUEST_HOOK(T_Job_WorkerLap)
     if (ended - began > kEmptyLap) { lastJob = ended; return; }
     if (ended - lastJob < idle || AnyQueued()) return;
 
-    std::unique_lock held(g_lock);
-    g_waiting.fetch_add(1);
-    // Once: whatever ends the wait, the next lap looks for itself.
-    if (g_added.load() == added) g_wake.wait_for(held, std::chrono::milliseconds(1));
-    g_waiting.fetch_sub(1);
+    {
+        std::unique_lock held(g_lock);
+        g_waiting.fetch_add(1);
+        // Once: whatever ends the wait, the next lap looks for itself.
+        if (g_added.load() == added) g_wake.wait_for(held, std::chrono::milliseconds(1));
+        g_waiting.fetch_sub(1);
+    }
     // Woken for an entry: more are likely, so the idle time starts again.
     if (g_added.load() != added) lastJob = Clock::now();
+    // Nothing came, and the app is not in front: a thousand laps a second
+    // of nothing until it is back (kernel::HoldWhileAway).
+    else kernel::HoldWhileAway();
 }
 #endif
