@@ -258,6 +258,9 @@ No controller is needed for one player. The same as in the other ports:
 - **Menu → Touch look and gyroscope** sets the speed and the inversion,
   **Menu → Edit controls** moves, resizes or hides any button. The same is
   under **Settings → Controls** on the app's start screen.
+- **Settings → Controls** (and the game's menu) can hide the Menu button;
+  then press ◀◀ and ▶ together on the screen (Select + Start together on a
+  controller) or use Android's Back to open the menu.
 
 How it works: [docs/android.md](docs/android.md#looking-by-touch).
 
