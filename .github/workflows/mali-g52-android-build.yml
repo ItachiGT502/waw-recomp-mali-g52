@@ -33,7 +33,7 @@ jobs:
         working-directory: android
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
-          ./gradlew --no-daemon :app:assembleWawTu0Debug \
+          ./gradlew --no-daemon :app:assembleWawDebug \
             -PwithoutBundledDriver=true -PappSuffix=.mali
 
       - name: Upload the APK and native symbols
@@ -41,7 +41,7 @@ jobs:
         with:
           name: waw-mali-g52-arm64-debug
           path: |
-            android/app/build/outputs/apk/wawTu0/debug/*.apk
+            android/app/build/outputs/apk/waw/debug/*.apk
             android/app/build/intermediates/merged_native_libs/wawTu0Debug/mergeWawTu0DebugNativeLibs/out/lib/arm64-v8a/*.so
           if-no-files-found: error
           retention-days: 14
