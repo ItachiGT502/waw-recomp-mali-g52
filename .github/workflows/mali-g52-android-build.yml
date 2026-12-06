@@ -29,7 +29,7 @@ jobs:
           git clone --filter=blob:none https://github.com/hedge-dev/XenonRecomp.git XenonRecomp
           git -C XenonRecomp checkout --quiet "$XENON_COMMIT"
           git -C XenonRecomp submodule update --init --recursive
-          git -C XenonRecomp apply patches/xenonrecomp-mw2.patch
+          git -C XenonRecomp apply ../patches/xenonrecomp-mw2.patch
 
       - name: Install Android SDK and NDK
         run: |
