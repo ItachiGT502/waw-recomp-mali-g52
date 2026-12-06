@@ -116,8 +116,9 @@ namespace
                    shader::PixelRecord record, shader::PixelConstants constants,
                    shader::VertexOrder order, shader::VertexArena arena, shader::PixelArena pixels,
                    uint32_t readBack, bool finitePosition, bool untested, bool relaxed, uint32_t images,
-                   bool unclipped)
+                   bool unclipped, bool perDrawTextures)
             : m_type(type), m_words(words), m_count(count), m_scaled(scaled),
+              m_perDrawTextures(perDrawTextures),
               m_waterfall(type == shader::Type::Pixel && record == shader::PixelRecord::Subgroup),
               m_uniformConstants(type == shader::Type::Pixel && constants == shader::PixelConstants::Uniform),
               m_exchange(order == shader::VertexOrder::Guest),
@@ -327,12 +328,14 @@ namespace
         // at the program's end.
         Id m_fragDepth = 0, m_fragCoord = 0, m_depth = 0;
         bool m_debug = false;           // MW2_DEBUG_PS names this program
+        bool m_perDrawTextures = false; // static combined samplers; no descriptor indexing
         Id m_debugValue = 0;            // the register it captures, a function variable
         bool m_textures[32]{};          // the slots sampled
         Id m_textureTypes[32]{};        // the sampled image a slot's fetches go through
         Id m_textureImageTypes[32]{};   // and the image behind it
-        Id m_imageArrays[bindings::kImageKinds]{};   // set 1's image array, as each kind sampled
-        Id m_samplers = 0;
+        Id m_imageArrays[bindings::kImageKinds]{};   // bindless image arrays
+        Id m_samplers = 0;                              // bindless sampler array
+        Id m_perDrawTextureVariables[32]{};             // legacy combined samplers, binding = slot
         // A slot is only ever sampled at one dimensionality within one program.
         FetchDimension m_textureDimensions[32]{};
         // Where a pixel program's slot is among the record's texels
@@ -1050,27 +1053,43 @@ namespace
             m_textureImageTypes[slot] = image;
             m_textureTypes[slot] = m_module.SampledImage(image);
             m_textures[slot] = true;
-            // Set 1's image array, as this kind, and the samplers (bindings.h).
-            // Every kind's variable names the same binding.
-            auto declare = [&](Id element, uint32_t count, uint32_t binding, const char* name) {
-                Id pointer = m_module.Pointer(StorageClass::UniformConstant,
-                                              m_module.ArrayOf(element, count));
-                Id variable = m_module.Allocate();
+            if (m_perDrawTextures)
+            {
+                // Legacy mode: one statically numbered combined sampler per guest slot.
+                const Id pointer = m_module.Pointer(StorageClass::UniformConstant, m_textureTypes[slot]);
+                const Id variable = m_module.Allocate();
                 Module::Emit(m_module.Declarations(), Op::Variable,
                              { pointer, variable, uint32_t(StorageClass::UniformConstant) });
                 Module::Emit(m_module.Decorations(), Op::Decorate,
                              { variable, uint32_t(Decoration::DescriptorSet), bindings::kTextureSet });
                 Module::Emit(m_module.Decorations(), Op::Decorate,
-                             { variable, uint32_t(Decoration::Binding), binding });
-                Module::EmitString(m_module.Debug(), Op::Name, { variable }, name);
-                return variable;
-            };
-            if (!m_imageArrays[kind])
-                m_imageArrays[kind] = declare(image, m_images, bindings::kImages,
-                                              kind == 2 ? "volumes" : kind == 1 ? "cubes" : "images");
-            if (!m_samplers)
-                m_samplers = declare(m_module.Sampler(), bindings::kSamplerCount,
-                                     bindings::kSamplers, "samplers");
+                             { variable, uint32_t(Decoration::Binding), slot });
+                Module::EmitString(m_module.Debug(), Op::Name, { variable }, "texture_slot");
+                m_perDrawTextureVariables[slot] = variable;
+            }
+            else
+            {
+                // Bindless mode: image arrays by view kind and one shared sampler array.
+                auto declare = [&](Id element, uint32_t count, uint32_t binding, const char* name) {
+                    Id pointer = m_module.Pointer(StorageClass::UniformConstant,
+                                                  m_module.ArrayOf(element, count));
+                    Id variable = m_module.Allocate();
+                    Module::Emit(m_module.Declarations(), Op::Variable,
+                                 { pointer, variable, uint32_t(StorageClass::UniformConstant) });
+                    Module::Emit(m_module.Decorations(), Op::Decorate,
+                                 { variable, uint32_t(Decoration::DescriptorSet), bindings::kTextureSet });
+                    Module::Emit(m_module.Decorations(), Op::Decorate,
+                                 { variable, uint32_t(Decoration::Binding), binding });
+                    Module::EmitString(m_module.Debug(), Op::Name, { variable }, name);
+                    return variable;
+                };
+                if (!m_imageArrays[kind])
+                    m_imageArrays[kind] = declare(image, m_images, bindings::kImages,
+                                                  kind == 2 ? "volumes" : kind == 1 ? "cubes" : "images");
+                if (!m_samplers)
+                    m_samplers = declare(m_module.Sampler(), bindings::kSamplerCount,
+                                         bindings::kSamplers, "samplers");
+            }
             // Before SPIR-V 1.4 the entry point's interface lists only Input and
             // Output variables.
         }
@@ -2496,39 +2515,50 @@ namespace
         // saying otherwise makes the driver fetch each pixel's texture on its
         // own: three milliseconds a frame on Adreno. Without the waterfall
         // they are a pixel's own, as a vertex's are.
-        const bool perInvocation = !m_waterfall;
-        if (perInvocation)
-        {
-            m_module.RequireExtension("SPV_EXT_descriptor_indexing");
-            m_module.RequireCapability(kCapabilityShaderNonUniform);
-            m_module.RequireCapability(kCapabilitySampledImageArrayNonUniformIndexing);
-        }
-        const auto nonUniform = [this, perInvocation](Id id) {
-            if (perInvocation)
-                Module::Emit(m_module.Decorations(), Op::Decorate,
-                             { id, uint32_t(Decoration::NonUniform) });
-            return id;
-        };
-        Id imageIndex = Emit(Op::BitwiseAnd, m_uint,
-                             { handle, m_module.ConstantU((1u << bindings::kHandleImageBits) - 1) });
-        Id samplerIndex = Emit(Op::ShiftRightLogical, m_uint,
-                               { handle, m_module.ConstantU(bindings::kHandleImageBits) });
-        // A slot read back through the console's curve has a bit above the
-        // sampler's index (bindings::kHandlePiecewise).
+        // Legacy mode reads a statically bound combined sampler. The draw
+        // record is still read above for its per-draw metadata (including the
+        // piecewise readback flag), but no descriptor index is decoded here.
         const bool readBack = m_result.readBack >> slot & 1;
-        if (readBack)
-            samplerIndex = Emit(Op::BitwiseAnd, m_uint,
-                                { samplerIndex, m_module.ConstantU(bindings::kSamplerCount - 1) });
-        const uint32_t kind = m_result.textureKinds[slot];
-        Id bare = nonUniform(Emit(Op::Load, m_textureImageTypes[slot],
-                       { nonUniform(Emit(Op::AccessChain,
-                              m_module.Pointer(StorageClass::UniformConstant, m_textureImageTypes[slot]),
-                              { m_imageArrays[kind], imageIndex })) }));
-        Id samplerObject = nonUniform(Emit(Op::Load, m_module.Sampler(),
-                                { nonUniform(Emit(Op::AccessChain,
-                                       m_module.Pointer(StorageClass::UniformConstant, m_module.Sampler()),
-                                       { m_samplers, samplerIndex })) }));
-        Id sampler = nonUniform(Emit(Op::SampledImage, m_textureTypes[slot], { bare, samplerObject }));
+        Id bare = 0;
+        Id sampler = 0;
+        if (m_perDrawTextures)
+        {
+            sampler = Emit(Op::Load, m_textureTypes[slot], { m_perDrawTextureVariables[slot] });
+            bare = Emit(Op::Image, m_textureImageTypes[slot], { sampler });
+        }
+        else
+        {
+            const bool perInvocation = !m_waterfall;
+            if (perInvocation)
+            {
+                m_module.RequireExtension("SPV_EXT_descriptor_indexing");
+                m_module.RequireCapability(kCapabilityShaderNonUniform);
+                m_module.RequireCapability(kCapabilitySampledImageArrayNonUniformIndexing);
+            }
+            const auto nonUniform = [this, perInvocation](Id id) {
+                if (perInvocation)
+                    Module::Emit(m_module.Decorations(), Op::Decorate,
+                                 { id, uint32_t(Decoration::NonUniform) });
+                return id;
+            };
+            Id imageIndex = Emit(Op::BitwiseAnd, m_uint,
+                                 { handle, m_module.ConstantU((1u << bindings::kHandleImageBits) - 1) });
+            Id samplerIndex = Emit(Op::ShiftRightLogical, m_uint,
+                                   { handle, m_module.ConstantU(bindings::kHandleImageBits) });
+            if (readBack)
+                samplerIndex = Emit(Op::BitwiseAnd, m_uint,
+                                    { samplerIndex, m_module.ConstantU(bindings::kSamplerCount - 1) });
+            const uint32_t kind = m_result.textureKinds[slot];
+            bare = nonUniform(Emit(Op::Load, m_textureImageTypes[slot],
+                           { nonUniform(Emit(Op::AccessChain,
+                                  m_module.Pointer(StorageClass::UniformConstant, m_textureImageTypes[slot]),
+                                  { m_imageArrays[kind], imageIndex })) }));
+            Id samplerObject = nonUniform(Emit(Op::Load, m_module.Sampler(),
+                                    { nonUniform(Emit(Op::AccessChain,
+                                           m_module.Pointer(StorageClass::UniformConstant, m_module.Sampler()),
+                                           { m_samplers, samplerIndex })) }));
+            sampler = nonUniform(Emit(Op::SampledImage, m_textureTypes[slot], { bare, samplerObject }));
+        }
         Id size = 0;
         if (!texels)
         {
@@ -3923,10 +3953,10 @@ shader::Translation shader::Translate(Type type, const uint32_t* words, size_t c
                                       bool scaled, PixelRecord record, PixelConstants constants,
                                       VertexOrder order, VertexArena arena, PixelArena pixels, uint32_t readBack,
                                       bool finitePosition, bool untested, bool relaxed, uint32_t images,
-                                      bool unclipped)
+                                      bool unclipped, bool perDrawTextures)
 {
     Translator translator(type, words, count, scaled, record, constants, order, arena, pixels, readBack,
-                          finitePosition, untested, relaxed, images, unclipped);
+                          finitePosition, untested, relaxed, images, unclipped, perDrawTextures);
     return translator.Run();
 }
 
