@@ -70,3 +70,42 @@ Acceptance order:
 4. Measure frame time, memory, thermal behavior and only then tune toward 30 FPS.
 
 Stable 30 FPS is a target, not a measured or guaranteed result. Start with low internal resolution, MSAA off and shadows off.
+
+## Current-code integration map (verified on 2026-12-06)
+
+The current implementation was inspected at the following exact seams:
+
+### Pipeline
+- `CreateDevice` queries `VkPhysicalDeviceDescriptorIndexingFeatures` and descriptor-indexing properties.
+- It currently refuses the device before creating a VkDevice if update-after-bind, partially-bound, update-unused-while-pending, dynamic indexing, shader draw parameters, non-uniform indexing, or the large bindless descriptor limits are missing.
+- The current feature-enable block sets the bindless descriptor-indexing features to VK_TRUE unconditionally after the refusal test. A legacy mode must instead enable only features actually supported and must not chain unsupported feature bits into VkDeviceCreateInfo.
+- `CreateSetLayouts` currently makes set 1 as two arrays (sampled images and samplers) and attaches UPDATE_AFTER_BIND, UPDATE_UNUSED_WHILE_PENDING and PARTIALLY_BOUND flags. The legacy layout must be 32 bindings, one COMBINED_IMAGE_SAMPLER each, with no binding flags and no UPDATE_AFTER_BIND_POOL layout flag.
+- Set 0 and set 2 remain the existing constants/arena layouts and must not be renumbered.
+
+### Texture cache
+- Current `State` owns a single `bindlessPool` and `bindless` set. `MakeBindlessSet` allocates the single global set.
+- Current `Image` separates the image's current `view` from `written`, stores the sampler handle and sampler slot, tracks whether a view is borrowed, and records volume/layer information and reciprocal texel dimensions.
+- `FallbackOf(kind)` already supplies 2D, cube and 3D fallback images. These must be used when a slot is empty, released, or declared with a different image kind.
+- Current `Handle(id, kind, perTexel)` returns the bindless image/sampler indices packed for the draw record; it does not expose a descriptor set.
+- `Adopt(key, view, fetch, width, height, depth)` may change a borrowed resolve view only after the renderer calls `ForgetViews`. Any per-draw descriptor cache must be invalidated at this boundary, otherwise a cached set can keep a stale view.
+- The current cache has multiple upload slots and segment-end restaging. Descriptor sets must not be updated or freed while a submitted draw can still reference them. Reusing the historical cache's frame-only retirement logic without mapping it to current upload/submission completion would be unsafe.
+
+### Draw recording and batching
+- `TexturesFor(...)` already has the per-stage texture IDs and each translation's `textureKinds`; it currently writes packed `Handle` values into the draw record.
+- `DrawOp` currently has no texture descriptor-set member. It binds the arena set when pixel constants change, and gathers adjacent compatible draws.
+- `Gathering` combines indexed draws into one indexed draw and non-indexed draws into `vkCmdDrawMultiEXT`. Its current join test checks command buffer, indexed mode, and state-change bits; it has no texture-set equality test.
+- In per-draw mode, the texture descriptor set must be captured in `DrawOp`, bound at set 1, and included in the join predicate. Different texture sets must end the run. For a draw with no texture state change, the descriptor set can remain bound; for every run, all gathered draws must share the same set.
+- The texture IDs and declared kinds are available during draw construction; the implementation should pass them into a descriptor-set lookup before the `DrawOp` is submitted to the recorder. It must not reconstruct IDs from the packed shader record, because that record is intentionally a bindless handle format.
+
+### Historical implementation reference
+The pre-bindless implementation at `a7fc89e0a66eaccbb2f6479f214a0755afd3dc7c` implemented `DescriptorSet(ids, kinds)`. It keyed sets on all 32 IDs plus the declared kind for each slot, filled invalid/mismatched slots with a kind-correct fallback, and wrote one combined-image-sampler descriptor to each binding. This is a useful source for the descriptor writer and cache key, but its pool retirement and frame accounting must not be copied unchanged into the current segmented uploader.
+
+### Safe implementation order
+1. Add a pipeline capability query and mode flag, but keep the refusal until all downstream legacy pieces are ready.
+2. Create both set-1 layouts conditionally and ensure the chosen layout is the one used by pipeline layouts.
+3. Add legacy descriptor pools/cache with explicit retirement tied to completed renderer submissions; invalidate on `ForgetViews`, image destruction/reuse, and sampler lifetime changes.
+4. Add `DescriptorSet(ids, kinds)` to both Vulkan and no-Vulkan declarations.
+5. Add descriptor-set identity to `DrawOp` and its gather compatibility check; bind set 1 before the draw run.
+6. Make shader translation select static per-slot variables in legacy mode for both vertex and fragment modules. The existing translator branch alone is insufficient until this caller selection is wired.
+7. Only then allow device creation without bindless features and run SPIR-V checks plus an actual Mali device test.
+
