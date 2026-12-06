@@ -208,7 +208,7 @@ namespace shader
                           PixelArena pixels = PixelArena::Storage,
                           uint32_t readBack = 0, bool finitePosition = false, bool untested = false,
                           bool relaxed = false, uint32_t images = vk::bindings::kImageCount,
-                          bool unclipped = false);
+                          bool unclipped = false, bool perDrawTextures = false);
 
     std::string Describe(const Translation& result);
 }
