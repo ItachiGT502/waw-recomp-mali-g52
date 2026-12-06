@@ -3949,9 +3949,9 @@ namespace
     }
 }
 
-shader::Translation shader::Translate(Type type, const uint32_t* words, size_t count,
-                                      bool scaled, PixelRecord record, PixelConstants constants,
-                                      VertexOrder order, VertexArena arena, PixelArena pixels, uint32_t readBack,
+shader::Translation shader::Translate(shader::Type type, const uint32_t* words, size_t count,
+                                      bool scaled, shader::PixelRecord record, shader::PixelConstants constants,
+                                      shader::VertexOrder order, shader::VertexArena arena, shader::PixelArena pixels, uint32_t readBack,
                                       bool finitePosition, bool untested, bool relaxed, uint32_t images,
                                       bool unclipped, bool perDrawTextures)
 {
