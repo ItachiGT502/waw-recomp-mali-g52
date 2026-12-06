@@ -1,0 +1,47 @@
+name: Mali-G52 Android build
+
+on:
+  push:
+    branches:
+      - experiment/mali-g52-per-draw-fallback
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build the World at War ARM64 debug APK
+        working-directory: android
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          ./gradlew --no-daemon :app:assembleWawTu0Debug \
+            -PwithoutBundledDriver=true -PappSuffix=.mali
+
+      - name: Upload the APK and native symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: waw-mali-g52-arm64-debug
+          path: |
+            android/app/build/outputs/apk/wawTu0/debug/*.apk
+            android/app/build/intermediates/merged_native_libs/wawTu0Debug/mergeWawTu0DebugNativeLibs/out/lib/arm64-v8a/*.so
+          if-no-files-found: error
+          retention-days: 14
