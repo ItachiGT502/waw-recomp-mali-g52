@@ -3949,18 +3949,20 @@ namespace
     }
 }
 
-shader::Translation shader::Translate(shader::Type type, const uint32_t* words, size_t count,
-                                      bool scaled, shader::PixelRecord record, shader::PixelConstants constants,
-                                      shader::VertexOrder order, shader::VertexArena arena, shader::PixelArena pixels, uint32_t readBack,
-                                      bool finitePosition, bool untested, bool relaxed, uint32_t images,
-                                      bool unclipped, bool perDrawTextures)
+namespace shader
+{
+Translation Translate(Type type, const uint32_t* words, size_t count,
+                      bool scaled, PixelRecord record, PixelConstants constants,
+                      VertexOrder order, VertexArena arena, PixelArena pixels, uint32_t readBack,
+                      bool finitePosition, bool untested, bool relaxed, uint32_t images,
+                      bool unclipped, bool perDrawTextures)
 {
     Translator translator(type, words, count, scaled, record, constants, order, arena, pixels, readBack,
                           finitePosition, untested, relaxed, images, unclipped, perDrawTextures);
     return translator.Run();
 }
 
-std::string shader::Describe(const Translation& result)
+std::string Describe(const Translation& result)
 {
     char text[320];
     if (!result.ok)
@@ -3982,4 +3984,5 @@ std::string shader::Describe(const Translation& result)
                   result.writesDepth ? ", writes depth" : "",
                   result.writesMemory ? ", memory export" : "", dropped);
     return text;
+}
 }
