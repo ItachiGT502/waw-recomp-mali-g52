@@ -560,6 +560,27 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
         properties2.pNext = &limits;
         vkGetPhysicalDeviceProperties2(physical, &properties2);
 
+        // Report the exact descriptor-indexing capabilities before deciding
+        // whether this renderer can use its bindless texture set. Keep this
+        // diagnostic even for refused devices: it is useful when investigating
+        // a bounded per-draw fallback on mobile GPUs.
+        LOGI("vulkan: descriptor indexing: sampled-image update-after-bind=%u, partially-bound=%u,"
+             " update-unused-while-pending=%u, dynamic-indexing=%u, non-uniform-indexing=%u,"
+             " shader-draw-parameters=%u",
+             indexing.descriptorBindingSampledImageUpdateAfterBind,
+             indexing.descriptorBindingPartiallyBound,
+             indexing.descriptorBindingUpdateUnusedWhilePending,
+             supported.shaderSampledImageArrayDynamicIndexing,
+             indexing.shaderSampledImageArrayNonUniformIndexing,
+             drawParameters.shaderDrawParameters);
+        LOGI("vulkan: descriptor limits: per-stage sampled-images=%u, per-set sampled-images=%u,"
+             " per-stage samplers=%u, per-set samplers=%u, update-after-bind pool=%u",
+             limits.maxPerStageDescriptorUpdateAfterBindSampledImages,
+             limits.maxDescriptorSetUpdateAfterBindSampledImages,
+             limits.maxPerStageDescriptorUpdateAfterBindSamplers,
+             limits.maxDescriptorSetUpdateAfterBindSamplers,
+             limits.maxUpdateAfterBindDescriptorsInAllPools);
+
         // The texture set's length: the most, unless the app's self-test
         // drew its frame right only with a smaller set
         // (MW2_DRIVER_FORM=smaller-set, which the launcher sets from that
