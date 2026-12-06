@@ -151,3 +151,15 @@ Implement and test the legacy shader declaration/fetch path behind a compile-tim
 or runtime mode first. This is independent of the Vulkan descriptor pool and gives
 a testable guarantee that Mali-targeted SPIR-V no longer indexes descriptor arrays.
 Only then wire the per-draw descriptor allocator and pipeline-layout selection.
+
+
+### Translator implementation notes (2026-12-06)
+
+A second source-level comparison narrows the first code change:
+
+- In the current `DeclareInterface`, `m_result.textureKinds[slot]` is already resolved from `m_textureDimensions[slot]` before descriptor declarations. This is the right point to declare one legacy variable per used slot, with `Binding = slot` and type `OpTypeSampledImage` for that slot's 2D, cube, or 3D image.
+- The pre-bindless translator did exactly this: one `UniformConstant` `OpVariable` per sampled slot, decorated with set 1 and binding equal to the slot. Its fetch path loaded that combined sampled image and used `OpImage` only when it needed the underlying image for size queries.
+- The current fetch path has a distinct bindless-only section: it reads the handle from `kRecordTextures`, extracts image and sampler indices, applies the piecewise-readback bit, indexes the image and sampler arrays, then combines them with `OpSampledImage`. In legacy mode this should become a direct `OpLoad` of the slot variable. `OpImage` remains available for `OpImageQuerySizeLod`; the loaded sampled-image object remains the operand for sampling.
+- `m_result.textureKinds` and `m_result.textureMask` already provide the exact descriptor bindings and view kinds needed by a later per-draw binder. This avoids trying to infer dimensions again in renderer code.
+
+The translator branch can therefore be isolated behind an explicit mode: keep the existing bindless arrays and handle path byte-for-byte in the default mode; in legacy mode declare per-slot combined samplers and bypass all handle decoding. The renderer must not select this mode until the pipeline layout and per-draw descriptor writer exist. This first slice alone is not a runnable Mali fallback.
