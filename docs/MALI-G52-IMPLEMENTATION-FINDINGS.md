@@ -1,65 +1,72 @@
 # Mali-G52 compatibility: implementation findings
 
 Date: 2026-12-06
-Status: source investigation; no renderer changes or APK have been made.
+Status: device diagnosis complete; per-draw Vulkan port in progress.
 
-## Target
+## Target and device evidence
 
-OPPO CPH2579, MediaTek MT6769V/CZ, Mali-G52 MC2, Android 15. The goal is correct rendering first, then measure whether a stable 30 FPS is achievable.
+Target: OPPO CPH2579 / OP5759L1, MediaTek MT6769V/CZ, Mali-G52 MC2, Android 15, arm64.
 
-## What the current source actually requires
+The user's device log confirms:
+- Vulkan 1.3.278 and OpenGL ES 3.2 are exposed by the system driver.
+- sampled-image update-after-bind = 0;
+- partially-bound descriptors = 0;
+- update-unused-while-pending = 0;
+- sampled-image array dynamic indexing = 1;
+- non-uniform sampled-image indexing = 0;
+- shader draw parameters = 1;
+- max sampled images per stage = 256;
+- no update-after-bind descriptor pool capacity.
 
-The current Vulkan renderer checks the following before creating the device:
-- Vulkan 1.1;
-- descriptor indexing: sampled-image update-after-bind, partially-bound and update-unused-while-pending;
-- dynamically and non-uniformly indexed sampled-image arrays;
-- shader draw parameters;
-- limits sufficient for the configured texture and sampler descriptor sets.
+The launcher can load the recompiled game library, locate the World at War ISO, enter guest execution and initialize AAudio. The Vulkan renderer refuses the system driver before creating a graphics device. After Continue Anyway, the touch overlay appears but the game reports that nothing can be shown; the log says no GPU device came up to render on. This is a renderer initialization failure, not an ISO/install failure.
 
-The global texture array is 65,536 images. The current Android compatibility guide explicitly lists Mali-G52 as refused because its driver reports no descriptor indexing and 256 sampled images per stage.
+The inaccessible /sys/module/mali_kbase/parameters/large_page_conf file is not the reported cause.
 
-A bypass of the refusal check is not a compatibility fix: the shader and descriptor layout would still depend on unsupported functionality.
+## Current branch implementation
 
-## Historical renderer recovered from Git history
+Branch: experiment/mali-g52-per-draw-fallback.
 
-The commit immediately before the bindless conversion is:
-- pre-conversion parent: a7fc89e0a66eaccbb2f6479f214a0755afd3dc7c
-- conversion commit: 64fb131f0b6f6b7d1d609c648d1f46c31e7fcbba
-- conversion date: 2026-10-29
+The branch contains:
+- Vulkan capability/descriptor-limit diagnostics in pipeline.cpp.
+- A shader translator parameter, perDrawTextures, and a static per-slot sampled-image declaration path in shader_translator.cpp.
+- The per-draw shader path avoids the bindless image-array handle decode when enabled.
+- A successful Android ARM64 debug APK build (workflow 47683018686, commit 1b91b268231dc390f398ac3ffadcea6c59bd8316). The user installed and ran it; the device log above is the actual runtime result.
 
-The pre-conversion `runtime/gpu/vulkan/bindings.h` used:
-- set 1 with one combined image sampler per texture fetch slot;
-- 32 texture slots;
-- shaders declared only the slots they sampled;
-- descriptor sets were obtained from `vk::textures::DescriptorSet(...)`, keyed by the draw's texture IDs and sampler states.
+Important gap: no caller currently selects perDrawTextures=true, the pipeline still rejects the Mali before device creation, the pipeline set 1 layout is still the global bindless sampled-image/sampler arrays, and texture_cache.cpp still writes the global bindless set. Therefore the translator work is only one part of the fallback, not a working renderer yet.
 
-The conversion commit changed the renderer to bind the whole texture cache in one global descriptor set, remove per-draw texture-set binding, and require descriptor indexing. The commit touched 22 files across bindings, pipeline/device checks, recorder, renderer draw path, shader translator/SPIR-V and texture cache. Therefore restoring the old design is a coordinated renderer change, not a one-line rollback.
+## Historical implementation recovered
 
-The current docs also say the earlier per-draw path was the one exercised in the historical Mali investigations. This supports investigating it as the first compatibility path, but does not prove that the historical code will run on this OPPO's driver without further fixes.
+The parent of the bindless conversion is a7fc89e0a66eaccbb2f6479f214a0755afd3dc7c; the conversion commit is 64fb131f0b6f6b7d1d609c648d1f46c31e7fcbba.
 
-## Why OpenGL ES is not the first milestone
+The historical per-draw path provides a concrete reference:
+- bindings.h defines 32 texture fetch slots and one combined-image-sampler descriptor per slot in set 1.
+- pipeline.cpp creates 32 VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER bindings, with no descriptor-indexing flags.
+- texture_cache.h exposes DescriptorSet(ids, kinds).
+- texture_cache.cpp caches descriptor sets by all 32 texture IDs plus declared image kinds, fills unused/mismatched slots with a 1x1 fallback of the correct kind, and writes combined image/sampler descriptors.
+- renderer_draw.cpp obtains the descriptor set for each draw and binds set 1 before drawing.
+- the old texture cache recycles/retire sets and uses descriptor pools; this lifetime handling must be adapted to the current cache's segmented uploads and frame-in-flight model.
 
-The current Android game renderer is Vulkan-based. There is no drop-in GLES switch in the inspected renderer files. A GLES backend would require a separate implementation of the renderer, shader translation, texture formats/sampling, render targets, synchronization and presentation. GLES would not automatically solve the texture-indexing problem; it would still need a per-draw or per-material binding strategy.
+The historical code is a reference, not a safe blind rollback: current cache code has newer texture staging, readback, gamma, volume/cube, memory-watch, resolve, and lifetime behavior that must be preserved.
 
-## Safe implementation plan
+## Remaining coordinated port
 
-1. Keep the current device refusal intact.
-2. Use the pre-conversion commit as a reference, not as a blind full rollback.
-3. Design a capability-selected Vulkan path: bind only the draw's used textures through the historical 32-slot combined-image-sampler set on devices that cannot use bindless.
-4. Port and review the necessary changes in coordinated pieces: bindings/layout, shader translator, texture-cache descriptor-set cache, draw recorder, pipeline layout/device feature checks, and self-tests.
-5. Add tests that prove texture slots, samplers, cube/volume textures, descriptor lifetime and updates work; do not start the game until those pass.
-6. Build Android arm64 and run on the actual OPPO. Collect game.log, device feature/limit report, frame-time and thermal data.
-7. Tune for 30 FPS only after correct rendering is established.
+1. Add an explicit pipeline mode/capability result: bindless when all required features and limits are present; per-draw otherwise.
+2. Create the non-bindless set 1 layout: 32 combined image samplers, no update-after-bind layout or pool flags.
+3. Add a descriptor-set cache to the current texture cache, keyed by the 32 image/sampler IDs and declared kinds. Use valid fallbacks for all slots, including cube and volume views. Preserve sampler state, sRGB/gamma views, adopted resolve views, and image lifetimes.
+4. Expose the selected renderer mode and pass perDrawTextures=true into shader::Translate for both stages. Confirm generated SPIR-V has no descriptor-indexing extension, NonUniform decoration, or bindless-array access chain in per-draw mode.
+5. Bind set 1 per draw and prevent draw gathering/multi-draw merging across draws whose texture descriptor sets differ. Keep set 0/set 2 arena behavior and dynamic offsets intact.
+6. Ensure descriptor pools/sets are not reset or updated while command buffers using them are pending. Retire/recycle only after the relevant frame slot/fence is complete.
+7. Make feature enabling conditional. Never set unsupported descriptor-indexing features to VK_TRUE and never bypass the refusal before the fallback is complete.
+8. Add a headless/device self-test for 32 descriptors, all fallback kinds, 2D/cube/3D sampling, sampler states, gamma views, and set lifetime. Then build Android arm64 and test on the actual OPPO.
 
-## Performance considerations
+## Performance and acceptance
 
-Per-draw descriptor sets may cost CPU time compared with the current one-set-per-command-buffer bindless path. The old commit's motivation includes reducing recorder overhead by eliminating per-draw texture-set binds. Thus the fallback must be benchmarked; 30 FPS is a target, not a guaranteed outcome.
+The fallback increases descriptor-set binding and may increase CPU/recorder work versus bindless. Keep multi-draw batching disabled or split whenever texture sets differ; benchmark any later optimization.
 
-The OPPO's Mali-G52 is a small GPU. Begin device testing at a low internal render scale (for example 50%) with MSAA and shadows off, then raise quality only if measured frame times allow it.
+Acceptance order:
+1. Device initializes Vulkan without descriptor indexing.
+2. A test scene renders with correct textures and no validation errors.
+3. The game reaches a visible menu and a campaign scene.
+4. Measure frame time, memory, thermal behavior and only then tune toward 30 FPS.
 
-## Current state
-
-- Only documentation files have been added to the experiment branch so far.
-- No Vulkan renderer source has been modified.
-- No Android build has been run by this investigation.
-- No 30 FPS result has been measured.
+Stable 30 FPS is a target, not a measured or guaranteed result. Start with low internal resolution, MSAA off and shadows off.
